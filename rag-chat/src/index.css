@@ -4,14 +4,12 @@
 
 :root {
   --bg: #F6F5F0;
-  --surface: #ECEAE2;
-  --surface-elevated: #FAF9F5;
+  --surface: #EFECE4;
   --border: #D8D5CB;
   --ink: #161615;
   --muted: #57564F;
+  --subtle: #78766E;
   --accent: #1D4ED8;
-  --emerald: #047857;
-  --amber: #B45309;
 }
 
 * {
@@ -24,9 +22,9 @@ body {
   padding: 0;
   background-color: var(--bg);
   color: var(--ink);
-  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  font-size: 15px;
-  line-height: 1.65;
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 15.5px;
+  line-height: 1.7;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -38,37 +36,33 @@ body {
   font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-/* Editorial Markdown Styling */
+/* Open-Canvas Monograph Prose */
 .editorial-markdown {
   color: var(--ink);
-  font-size: 0.95rem;
-  line-height: 1.7;
+  font-size: 0.98rem;
+  line-height: 1.75;
 }
 
 .editorial-markdown h1,
-.editorial-markdown h2,
-.editorial-markdown h3,
-.editorial-markdown h4 {
-  color: var(--ink);
-  font-weight: 700;
-  letter-spacing: -0.015em;
-  margin-top: 1.15rem;
-  margin-bottom: 0.45rem;
-  line-height: 1.35;
-}
-
 .editorial-markdown h2 {
-  font-size: 1.08rem;
-  border-bottom: 1px solid var(--border);
-  padding-bottom: 0.3rem;
+  display: none; /* Question title is already rendered as the Monograph Headline */
 }
 
 .editorial-markdown h3 {
-  font-size: 0.98rem;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  color: var(--ink);
+  font-size: 1.02rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin-top: 1.85rem;
+  margin-bottom: 0.55rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
 }
 
 .editorial-markdown p {
-  margin: 0.55rem 0;
+  margin: 0.75rem 0;
+  max-width: 66ch;
 }
 
 .editorial-markdown p:first-child {
@@ -77,8 +71,9 @@ body {
 
 .editorial-markdown ul,
 .editorial-markdown ol {
-  margin: 0.5rem 0 0.75rem 0;
-  padding-left: 1.35rem;
+  margin: 0.65rem 0 1rem 0;
+  padding-left: 1.25rem;
+  max-width: 66ch;
 }
 
 .editorial-markdown ul {
@@ -90,77 +85,75 @@ body {
 }
 
 .editorial-markdown li {
-  margin-bottom: 0.3rem;
+  margin-bottom: 0.4rem;
+  padding-left: 0.2rem;
 }
 
 .editorial-markdown strong {
   font-weight: 600;
-  color: #0D0D0C;
+  color: #111110;
 }
 
 .editorial-markdown code {
   font-family: "JetBrains Mono", monospace;
   font-size: 0.82rem;
-  background-color: #E5E2D7;
   color: #161615;
-  padding: 0.12rem 0.36rem;
-  border-radius: 2px;
-  border: 1px solid #D2CEC2;
+  background-color: #EAE7DD;
+  padding: 0.1rem 0.35rem;
 }
 
 .editorial-markdown pre {
-  background-color: #16181D;
-  color: #F0EFEA;
-  padding: 0.85rem 1rem;
-  border-radius: 3px;
+  background-color: #161615;
+  color: #F6F5F0;
+  padding: 1rem 1.15rem;
   overflow-x: auto;
-  margin: 0.75rem 0;
-  border: 1px solid #262932;
+  margin: 1.1rem 0;
 }
 
 .editorial-markdown pre code {
   background-color: transparent;
-  color: #F0EFEA;
+  color: #F6F5F0;
   padding: 0;
-  border: none;
   font-size: 0.8rem;
 }
 
 .editorial-markdown blockquote {
-  border-left: 2px solid var(--accent);
-  padding-left: 0.85rem;
   color: var(--muted);
-  margin: 0.75rem 0;
+  margin: 1rem 0;
   font-style: italic;
 }
 
+/* Open-Canvas Hairline Table (No Boxed Background Fill Clutter) */
 .editorial-markdown table {
   width: 100%;
   border-collapse: collapse;
-  margin: 0.85rem 0;
-  font-size: 0.84rem;
+  margin: 1.35rem 0;
+  font-size: 0.86rem;
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
 }
 
 .editorial-markdown th,
 .editorial-markdown td {
-  border: 1px solid var(--border);
-  padding: 0.45rem 0.65rem;
+  border-bottom: 1px solid var(--border);
+  padding: 0.65rem 0.75rem 0.65rem 0;
   text-align: left;
   vertical-align: top;
 }
 
-.editorial-markdown th {
-  background-color: var(--surface);
-  color: var(--ink);
-  font-family: "JetBrains Mono", monospace;
-  font-size: 0.76rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+.editorial-markdown th:last-child,
+.editorial-markdown td:last-child {
+  padding-right: 0;
 }
 
-.editorial-markdown tr:nth-child(even) td {
-  background-color: #F2F0E8;
+.editorial-markdown th {
+  color: var(--muted);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.72rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border-bottom: 1px solid var(--ink);
 }
 
 @media (prefers-reduced-motion: reduce) {

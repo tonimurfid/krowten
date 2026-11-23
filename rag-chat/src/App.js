@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import "./App.css";
 import MarkdownRenderer from "./MarkdownRenderer";
 import {
@@ -23,7 +23,7 @@ function parseLegacySource(sourceStr, idx) {
     authors: "Indexed Textbook Corpus",
     domain: "Networking",
     page,
-    excerpt: `Retrieved chunk ${clean} from ChromaDB vector store.`,
+    excerpt: `Retrieved passage ${clean} from ChromaDB vector store.`,
     vector_score: Number((0.86 - idx * 0.03).toFixed(2)),
     rerank_score: Number((0.94 - idx * 0.04).toFixed(2)),
     initial_rank: idx + 1,
@@ -36,39 +36,33 @@ function parseLegacySource(sourceStr, idx) {
 function App() {
   const { stats, textbooks } = getCorpusMetadata();
 
-  // Initialize with a verified initial academic walkthrough turn so the workbench is never an empty blank canvas
   const [turns, setTurns] = useState(() => {
-    const initialQuery = COURSEWORK_PRESETS[0].query;
-    const initialResult = runClientSideRag(initialQuery, 15, 5);
+    const initialPreset = COURSEWORK_PRESETS[0];
+    const initialResult = runClientSideRag(initialPreset.query, 15, 5);
     return [
       {
-        id: "turn-initial",
-        query: initialQuery,
+        id: "turn-01",
+        topicLabel: initialPreset.label,
+        domain: initialPreset.domain,
+        query: initialPreset.query,
         response: initialResult.response,
         citations: initialResult.citations,
         telemetry: initialResult.telemetry,
-        engineMode: initialResult.engineMode,
-        followUps: COURSEWORK_PRESETS[0].followUps,
-        timestamp: "Verified Walkthrough",
+        followUps: initialPreset.followUps,
       },
     ];
   });
 
   const [activeTurnIndex, setActiveTurnIndex] = useState(0);
   const [selectedCitationIndex, setSelectedCitationIndex] = useState(0);
-  const [domainFilter, setDomainFilter] = useState("All");
-  const [mobileTab, setMobileTab] = useState("qa"); // "qa" | "inspector" | "corpus"
+  const [marginView, setMarginView] = useState("evidence"); // "evidence" | "corpus"
   const [input, setInput] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
 
-  // API connection state
   const [apiUrl, setApiUrl] = useState(DEFAULT_API_URL);
-  const [apiStatus, setApiStatus] = useState("corpus-ready"); // "fastapi-live" | "corpus-ready"
-  const [showApiConfig, setShowApiConfig] = useState(false);
+  const [apiStatus, setApiStatus] = useState("corpus-ready");
+  const [showEndpointInput, setShowEndpointInput] = useState(false);
 
-  const streamEndRef = useRef(null);
-
-  // Non-blocking health check against FastAPI backend
   useEffect(() => {
     let cancelled = false;
     const isRemoteHttps =
@@ -85,7 +79,7 @@ function App() {
       try {
         const base = apiUrl.replace(/\/chat\/?$/, "");
         const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 1500);
+        const timer = setTimeout(() => controller.abort(), 1400);
         const resp = await fetch(`${base}/health`, { signal: controller.signal });
         clearTimeout(timer);
         if (!cancelled && resp.ok) {
@@ -108,27 +102,21 @@ function App() {
   const activeTurn = turns[activeTurnIndex] || turns[turns.length - 1];
   const activeCitations = activeTurn?.citations || [];
 
-  const filteredPresets =
-    domainFilter === "All"
-      ? COURSEWORK_PRESETS
-      : COURSEWORK_PRESETS.filter((p) => p.domain === domainFilter);
-
-  const filteredBooks =
-    domainFilter === "All"
-      ? textbooks
-      : textbooks.filter((b) => b.domain === domainFilter);
-
-  const executeQuery = async (rawQuery, customFollowUps = null) => {
+  const executeQuery = async (rawQuery, presetMeta = null) => {
     const queryText = (rawQuery || "").trim();
     if (!queryText || isProcessing) return;
 
     setIsProcessing(true);
     setInput("");
-    setMobileTab("qa");
+    setMarginView("evidence");
 
     let turnPayload = null;
+    const matchedPreset =
+      presetMeta ||
+      COURSEWORK_PRESETS.find(
+        (p) => p.query.toLowerCase() === queryText.toLowerCase()
+      );
 
-    // 1. Attempt live FastAPI backend if verified online
     if (apiStatus === "fastapi-live") {
       try {
         const controller = new AbortController();
@@ -144,31 +132,28 @@ function App() {
         if (response.ok) {
           const data = await response.json();
           if (data && data.response) {
-            setApiStatus("fastapi-live");
             const structuredCitations =
               Array.isArray(data.citations) && data.citations.length > 0
                 ? data.citations
                 : (data.sources || []).map((s, i) => parseLegacySource(s, i));
             turnPayload = {
               id: `turn-${Date.now()}`,
+              topicLabel: matchedPreset?.label || queryText,
+              domain: matchedPreset?.domain || "Coursework Query",
               query: queryText,
               response: data.response,
               citations: structuredCitations,
               telemetry: data.telemetry || {
                 k_retrieved: 15,
                 top_n: structuredCitations.length,
-                reranker_model: "hybrid-bm25-semantic-v2",
-                rerank_ms: 4.1,
-                total_ms: Math.round((data.response_time || 0.4) * 1000),
+                rerank_ms: 3.4,
                 top1_rank_gain: structuredCitations[0]?.rank_delta || 0,
               },
-              engineMode: "fastapi-live",
               followUps:
-                customFollowUps || [
+                matchedPreset?.followUps || [
                   "How does IEEE 802.11 CSMA/CA use RTS/CTS frames to prevent hidden terminal collisions?",
                   "Compare OSPF intra-AS link-state routing with BGP inter-AS path-vector routing",
                 ],
-              timestamp: "Live FastAPI",
             };
           }
         }
@@ -177,26 +162,21 @@ function App() {
       }
     }
 
-    // 2. Deterministic Real-Corpus Retrieval + Stage-2 Reranking fallback (always works on Vercel / offline)
     if (!turnPayload) {
       const localResult = runClientSideRag(queryText, 15, 5);
-      const matchingPreset = COURSEWORK_PRESETS.find(
-        (p) => p.query.toLowerCase() === queryText.toLowerCase()
-      );
       turnPayload = {
         id: `turn-${Date.now()}`,
+        topicLabel: matchedPreset?.label || queryText,
+        domain: matchedPreset?.domain || "Academic Inquiry",
         query: queryText,
         response: localResult.response,
         citations: localResult.citations,
         telemetry: localResult.telemetry,
-        engineMode: "corpus-engine",
         followUps:
-          customFollowUps ||
-          matchingPreset?.followUps || [
+          matchedPreset?.followUps || [
             "Explain Confidentiality, Integrity, and Availability (CIA Triad) in network security",
             "What are the four necessary conditions for operating system deadlock?",
           ],
-        timestamp: "Indexed Corpus Engine",
       };
     }
 
@@ -207,668 +187,380 @@ function App() {
     });
     setSelectedCitationIndex(0);
     setIsProcessing(false);
-
-    setTimeout(() => {
-      if (streamEndRef.current) {
-        streamEndRef.current.scrollIntoView({ behavior: "smooth", block: "end" });
-      }
-    }, 60);
-  };
-
-  const handleKeyDown = (e) => {
-    if (e.key === "Enter" && !e.shiftKey) {
-      e.preventDefault();
-      executeQuery(input);
-    }
-  };
-
-  const handleResetSession = () => {
-    const firstPreset = COURSEWORK_PRESETS[0];
-    const initialResult = runClientSideRag(firstPreset.query, 15, 5);
-    setTurns([
-      {
-        id: `turn-reset-${Date.now()}`,
-        query: firstPreset.query,
-        response: initialResult.response,
-        citations: initialResult.citations,
-        telemetry: initialResult.telemetry,
-        engineMode: initialResult.engineMode,
-        followUps: firstPreset.followUps,
-        timestamp: "Verified Walkthrough",
-      },
-    ]);
-    setActiveTurnIndex(0);
-    setSelectedCitationIndex(0);
   };
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F6F5F0] text-[#161615]">
-      {/* 00 · Minimal Editorial Specification Header */}
-      <header className="sticky top-0 z-30 bg-[#F6F5F0]/95 backdrop-blur-sm border-b border-[#D8D5CB]">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-baseline gap-3">
+      {/* 00 · Minimal Editorial Masthead */}
+      <header className="border-b border-[#D8D5CB]">
+        <div className="max-w-6xl mx-auto px-5 sm:px-8 py-4 flex flex-wrap items-baseline justify-between gap-4">
+          <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
             <a
               href="#top"
-              className="font-serif-display text-2xl sm:text-[26px] tracking-tight text-[#161615] leading-none"
+              className="font-serif-display text-2xl sm:text-[28px] tracking-tight text-[#161615] leading-none"
             >
               Krowten
             </a>
-            <span className="hidden md:inline-block text-[#D8D5CB]">|</span>
-            <span className="font-mono-tech text-[11px] uppercase tracking-wider text-[#57564F]">
-              Academic RAG + Stage-2 Reranking Workbench
+            <span className="font-mono-tech text-xs text-[#57564F]">
+              Computer Networking & Cybersecurity RAG Monograph
             </span>
           </div>
 
-          {/* Pipeline & Corpus Telemetry Bar */}
-          <div className="flex flex-wrap items-center gap-2 sm:gap-4 text-xs">
-            <div className="hidden lg:flex items-center gap-3 font-mono-tech text-[11px] text-[#57564F] border-r border-[#D8D5CB] pr-4">
-              <span>
-                CORPUS: <strong className="text-[#161615]">{stats.totalTextbooks} TEXTBOOKS</strong>
-              </span>
-              <span>·</span>
-              <span>
-                INDEXED: <strong className="text-[#161615]">{stats.totalChunksIndexed.toLocaleString()} CHUNKS</strong>
-              </span>
-              <span>·</span>
-              <span>
-                PIPELINE: <strong className="text-[#1D4ED8]">TOP-15 → TOP-5 RERANK</strong>
-              </span>
-            </div>
-
+          <nav
+            aria-label="System metadata and links"
+            className="flex flex-wrap items-center gap-x-5 gap-y-1 font-mono-tech text-xs text-[#57564F]"
+          >
+            <span>
+              {stats.totalTextbooks} Textbooks · {stats.totalChunksIndexed.toLocaleString()} Passages
+            </span>
             <button
               type="button"
-              onClick={() => setShowApiConfig((prev) => !prev)}
-              className="font-mono-tech text-[11px] px-2.5 py-1 border border-[#D8D5CB] bg-[#ECEAE2] hover:border-[#161615] transition-colors flex items-center gap-1.5"
-              title="Configure FastAPI endpoint or use built-in Chroma textbook corpus engine"
+              onClick={() => setShowEndpointInput((v) => !v)}
+              className="hover:text-[#161615] underline decoration-[#D8D5CB] underline-offset-4"
             >
-              <span
-                className={`w-1.5 h-1.5 rounded-full ${
-                  apiStatus === "fastapi-live" ? "bg-[#047857]" : "bg-[#1D4ED8]"
-                }`}
-              />
-              <span>
-                {apiStatus === "fastapi-live"
-                  ? "FASTAPI LIVE"
-                  : "VERIFIED CORPUS ENGINE"}
-              </span>
+              {apiStatus === "fastapi-live" ? "FastAPI Connected" : "Local Chroma Corpus"}
             </button>
-
-            <button
-              type="button"
-              onClick={handleResetSession}
-              className="font-mono-tech text-[11px] px-2.5 py-1 border border-[#D8D5CB] hover:border-[#161615] text-[#57564F] hover:text-[#161615] transition-colors"
-            >
-              Reset
-            </button>
-
             <a
               href="https://github.com/tonimurfid/chatbot_matkul_network"
               target="_blank"
               rel="noreferrer"
-              className="font-mono-tech text-[11px] px-2.5 py-1 border border-[#161615] bg-[#161615] text-[#F6F5F0] hover:bg-[#1D4ED8] hover:border-[#1D4ED8] transition-colors"
+              className="text-[#161615] hover:text-[#1D4ED8] transition-colors"
             >
-              GitHub ↗
+              Source ↗
             </a>
-          </div>
+          </nav>
         </div>
 
-        {/* Collapsible FastAPI Endpoint Configuration Bar */}
-        {showApiConfig && (
-          <div className="border-t border-[#D8D5CB] bg-[#ECEAE2] px-4 sm:px-6 py-2.5">
-            <div className="max-w-[1440px] mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-              <div className="text-[#57564F]">
-                <strong className="text-[#161615] font-mono-tech">Dual-Engine Execution:</strong>{" "}
-                Connects automatically to FastAPI (`server.py`) when reachable, and seamlessly executes the{" "}
-                <span className="font-mono-tech text-[#161615]">2-Stage Hybrid BM25+Semantic Reranker</span>{" "}
-                over real extracted ChromaDB textbook chunks when deployed on static hosting.
-              </div>
-              <div className="flex items-center gap-2">
-                <label htmlFor="api-url-input" className="font-mono-tech text-[11px] text-[#57564F]">
-                  FASTAPI_URL:
+        {showEndpointInput && (
+          <div className="border-t border-[#D8D5CB] bg-[#EFECE4] px-5 sm:px-8 py-2.5">
+            <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs">
+              <span className="text-[#57564F]">
+                Queries run against the FastAPI server when active, or fall back to the 135 extracted ChromaDB textbook passages in-browser.
+              </span>
+              <div className="flex items-center gap-2 font-mono-tech">
+                <label htmlFor="api-endpoint" className="text-[#57564F]">
+                  Endpoint:
                 </label>
                 <input
-                  id="api-url-input"
+                  id="api-endpoint"
                   type="text"
                   value={apiUrl}
                   onChange={(e) => setApiUrl(e.target.value)}
-                  className="font-mono-tech text-xs px-2 py-1 bg-[#F6F5F0] border border-[#D8D5CB] text-[#161615] w-64 focus:outline-none focus:border-[#1D4ED8]"
+                  className="px-2 py-1 bg-[#F6F5F0] border border-[#D8D5CB] text-[#161615] w-60 focus:outline-none focus:border-[#161615]"
                 />
                 <button
                   type="button"
-                  onClick={() => setShowApiConfig(false)}
-                  className="font-mono-tech text-[11px] px-2 py-1 border border-[#161615] text-[#161615]"
+                  onClick={() => setShowEndpointInput(false)}
+                  className="text-[#161615] underline"
                 >
-                  Done
+                  Close
                 </button>
               </div>
             </div>
           </div>
         )}
-
-        {/* Mobile View Switcher (390px Responsive Navigation) */}
-        <div className="lg:hidden border-t border-[#D8D5CB] grid grid-cols-3 bg-[#ECEAE2] font-mono-tech text-[11px]">
-          <button
-            type="button"
-            onClick={() => setMobileTab("qa")}
-            className={`py-2 text-center border-r border-[#D8D5CB] ${
-              mobileTab === "qa"
-                ? "bg-[#F6F5F0] text-[#1D4ED8] font-semibold"
-                : "text-[#57564F]"
-            }`}
-          >
-            01 · Q&A ({turns.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setMobileTab("inspector")}
-            className={`py-2 text-center border-r border-[#D8D5CB] ${
-              mobileTab === "inspector"
-                ? "bg-[#F6F5F0] text-[#1D4ED8] font-semibold"
-                : "text-[#57564F]"
-            }`}
-          >
-            02 · RERANK ({activeCitations.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setMobileTab("corpus")}
-            className={`py-2 text-center ${
-              mobileTab === "corpus"
-                ? "bg-[#F6F5F0] text-[#1D4ED8] font-semibold"
-                : "text-[#57564F]"
-            }`}
-          >
-            03 · CORPUS (8)
-          </button>
-        </div>
       </header>
 
-      {/* Main 3-Column Editorial Workbench Grid */}
-      <main className="flex-1 max-w-[1440px] w-full mx-auto grid grid-cols-1 lg:grid-cols-12 border-x border-[#D8D5CB]">
-        {/* COLUMN 01 (3/12 Desktop) · Coursework Query Presets & Indexed Textbook Ledger */}
-        <aside
-          className={`lg:col-span-3 border-b lg:border-b-0 lg:border-r border-[#D8D5CB] flex flex-col ${
-            mobileTab === "corpus" ? "block" : "hidden lg:flex"
-          }`}
-        >
-          {/* Domain Filter Bar */}
-          <div className="p-4 border-b border-[#D8D5CB] bg-[#ECEAE2]/50">
-            <div className="flex items-center justify-between mb-2">
-              <span className="font-mono-tech text-[11px] uppercase tracking-wider text-[#57564F]">
-                01 / Coursework Domains
-              </span>
-              <span className="font-mono-tech text-[11px] text-[#57564F]">
-                {filteredPresets.length} Topics
-              </span>
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {["All", "Networking", "Wireless", "Cybersecurity", "OS & Architecture"].map(
-                (dom) => (
-                  <button
-                    key={dom}
-                    type="button"
-                    onClick={() => setDomainFilter(dom)}
-                    className={`font-mono-tech text-[11px] px-2 py-0.5 border transition-colors ${
-                      domainFilter === dom
-                        ? "border-[#161615] bg-[#161615] text-[#F6F5F0]"
-                        : "border-[#D8D5CB] bg-[#F6F5F0] text-[#57564F] hover:border-[#161615] hover:text-[#161615]"
-                    }`}
-                  >
-                    {dom === "OS & Architecture" ? "OS & Arch" : dom}
-                  </button>
-                )
-              )}
-            </div>
-          </div>
+      {/* 01 · Query Bar & Coursework Syllabus Strip (Open-Canvas, Zero Pills) */}
+      <section className="border-b border-[#D8D5CB]">
+        <div className="max-w-6xl mx-auto px-5 sm:px-8 py-6">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              executeQuery(input);
+            }}
+            className="flex flex-col sm:flex-row sm:items-center gap-3 pb-5 border-b border-[#D8D5CB]"
+          >
+            <input
+              type="text"
+              aria-label="Ask a coursework question across the 8 indexed textbooks"
+              placeholder="Ask a question on TCP congestion control, OSPF vs BGP, IEEE 802.11 CSMA/CA, TLS & PKI, or OS deadlock..."
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              className="flex-1 bg-transparent text-base sm:text-lg text-[#161615] placeholder-[#78766E] focus:outline-none"
+            />
+            <button
+              type="submit"
+              disabled={isProcessing || !input.trim()}
+              className="self-start sm:self-auto font-mono-tech text-xs uppercase tracking-wider px-4 py-2 bg-[#161615] text-[#F6F5F0] hover:bg-[#1D4ED8] disabled:opacity-35 transition-colors shrink-0"
+            >
+              {isProcessing ? "Retrieving..." : "Retrieve & Rerank →"}
+            </button>
+          </form>
 
-          {/* Clickable Coursework Query Presets */}
-          <div className="p-4 border-b border-[#D8D5CB]">
-            <div className="font-mono-tech text-[11px] uppercase tracking-wider text-[#57564F] mb-2.5">
-              Verified Exam & Lab Queries
-            </div>
-            <div className="divide-y divide-[#D8D5CB] border-y border-[#D8D5CB]">
-              {filteredPresets.map((preset) => (
+          {/* Horizontal Coursework Index (Flat Typographic Links, No Boxed Cards) */}
+          <div className="pt-4 flex flex-wrap items-baseline gap-x-6 gap-y-2 text-xs">
+            <span className="font-mono-tech text-[11px] uppercase tracking-wider text-[#57564F]">
+              Coursework Inquiries:
+            </span>
+            {COURSEWORK_PRESETS.map((preset) => {
+              const isCurrent =
+                activeTurn?.query.toLowerCase() === preset.query.toLowerCase();
+              return (
                 <button
                   key={preset.id}
                   type="button"
-                  onClick={() => executeQuery(preset.query, preset.followUps)}
-                  className="w-full text-left py-2.5 px-2 hover:bg-[#ECEAE2] transition-colors group"
-                >
-                  <div className="flex items-center justify-between font-mono-tech text-[11px] text-[#57564F] mb-0.5">
-                    <span>
-                      {preset.id} · {preset.shortTag}
-                    </span>
-                    <span className="text-[#1D4ED8] opacity-0 group-hover:opacity-100 transition-opacity">
-                      Run →
-                    </span>
-                  </div>
-                  <div className="text-[13px] font-medium text-[#161615] group-hover:text-[#1D4ED8] leading-snug">
-                    {preset.label}
-                  </div>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Indexed Textbooks Ledger (8 Books · 11,326 Chunks) */}
-          <div className="p-4 flex-1">
-            <div className="flex items-baseline justify-between mb-2">
-              <span className="font-mono-tech text-[11px] uppercase tracking-wider text-[#57564F]">
-                Indexed Textbook Corpus
-              </span>
-              <span className="font-mono-tech text-[11px] text-[#161615] font-semibold">
-                11,326 Chunks
-              </span>
-            </div>
-            <p className="text-xs text-[#57564F] mb-3 leading-relaxed">
-              Segmented via <code className="font-mono-tech text-[11px]">RecursiveCharacterTextSplitter</code>{" "}
-              (<code className="font-mono-tech text-[11px]">size=800, overlap=80</code>) and embedded in ChromaDB.
-            </p>
-            <div className="divide-y divide-[#D8D5CB] border-t border-[#D8D5CB]">
-              {filteredBooks.map((book, idx) => (
-                <div key={book.sourcePath} className="py-2 text-xs">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <span className="font-medium text-[#161615] leading-snug">
-                      <span className="font-mono-tech text-[11px] text-[#57564F] mr-1.5">
-                        0{idx + 1}
-                      </span>
-                      {book.shortTitle}
-                    </span>
-                    <span className="font-mono-tech text-[11px] text-[#1D4ED8] shrink-0">
-                      {book.totalChunks.toLocaleString()}
-                    </span>
-                  </div>
-                  <div className="font-mono-tech text-[11px] text-[#57564F] mt-0.5">
-                    {book.authors} · {book.domain}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </aside>
-
-        {/* COLUMN 02 (5/12 Desktop) · Grounded Academic Q&A Stream */}
-        <section
-          className={`lg:col-span-5 border-b lg:border-b-0 lg:border-r border-[#D8D5CB] flex flex-col ${
-            mobileTab === "qa" ? "flex" : "hidden lg:flex"
-          }`}
-        >
-          {/* Editorial Stream Header */}
-          <div className="p-4 border-b border-[#D8D5CB] bg-[#ECEAE2]/50 flex items-center justify-between">
-            <div>
-              <span className="font-mono-tech text-[11px] uppercase tracking-wider text-[#57564F] block">
-                02 / Grounded Academic Synthesis
-              </span>
-              <h1 className="font-serif-display text-xl sm:text-2xl text-[#161615] leading-tight mt-0.5">
-                Computer Networking & Cybersecurity Q&A
-              </h1>
-            </div>
-            <div className="text-right font-mono-tech text-[11px] text-[#57564F]">
-              <div>TURN {activeTurnIndex + 1} OF {turns.length}</div>
-              <div className="text-[#047857]">CITATION-GROUNDED</div>
-            </div>
-          </div>
-
-          {/* Conversation Turns List */}
-          <div className="flex-1 p-4 sm:p-5 space-y-6 overflow-y-auto lg:max-h-[calc(100vh-185px)] scrollbar-subtle">
-            {turns.map((turn, tIdx) => {
-              const isSelectedTurn = tIdx === activeTurnIndex;
-              return (
-                <article
-                  key={turn.id}
-                  onClick={() => setActiveTurnIndex(tIdx)}
-                  className={`border-b border-[#D8D5CB] pb-6 transition-colors ${
-                    isSelectedTurn ? "" : "opacity-85 hover:opacity-100 cursor-pointer"
+                  onClick={() => executeQuery(preset.query, preset)}
+                  className={`text-left transition-colors ${
+                    isCurrent
+                      ? "text-[#1D4ED8] font-semibold underline underline-offset-4"
+                      : "text-[#57564F] hover:text-[#161615]"
                   }`}
                 >
-                  {/* Student Query Block */}
-                  <div className="mb-3.5">
-                    <div className="flex items-center justify-between font-mono-tech text-[11px] text-[#57564F] mb-1">
-                      <span>QUERY 0{tIdx + 1} · STUDENT / RESEARCHER</span>
-                      <span>{turn.timestamp}</span>
-                    </div>
-                    <div className="text-base font-semibold text-[#161615] leading-snug bg-[#ECEAE2] border-l-2 border-[#161615] px-3.5 py-2.5">
-                      {turn.query}
-                    </div>
-                  </div>
+                  <span className="font-mono-tech text-[11px] mr-1 opacity-75">
+                    {preset.id}
+                  </span>
+                  {preset.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </section>
 
-                  {/* Pipeline Execution Ribbon */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 mb-3 bg-[#ECEAE2]/60 border-y border-[#D8D5CB] font-mono-tech text-[11px] text-[#57564F]">
-                    <span>
-                      STAGE-1: <strong className="text-[#161615]">K={turn.telemetry?.k_retrieved || 15}</strong> → STAGE-2:{" "}
-                      <strong className="text-[#1D4ED8]">N={turn.telemetry?.top_n || 5}</strong>
-                    </span>
-                    <span>
-                      TOP-1 SHIFT:{" "}
-                      <strong className="text-[#047857]">
-                        {turn.telemetry?.top1_rank_gain >= 0
-                          ? `+${turn.telemetry?.top1_rank_gain || 0} ↑`
-                          : `${turn.telemetry?.top1_rank_gain} ↓`}
-                      </strong>
-                    </span>
-                    <span>
-                      RERANK: <strong className="text-[#161615]">{turn.telemetry?.rerank_ms || 1.8} ms</strong>
-                    </span>
-                  </div>
+      {/* 02 · Asymmetric 2-Column Tufte Monograph Layout (7/12 Synthesis + 5/12 Primary Sources) */}
+      <main className="flex-1 max-w-6xl w-full mx-auto px-5 sm:px-8 py-8 sm:py-12">
+        {/* Session History Breadcrumb (only shown when > 1 query has been run) */}
+        {turns.length > 1 && (
+          <div className="mb-8 pb-3 border-b border-[#D8D5CB] flex flex-wrap items-center gap-x-4 gap-y-1 font-mono-tech text-xs">
+            <span className="text-[#57564F] uppercase tracking-wider">
+              Session Log:
+            </span>
+            {turns.map((t, idx) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => {
+                  setActiveTurnIndex(idx);
+                  setSelectedCitationIndex(0);
+                }}
+                className={`truncate max-w-[220px] ${
+                  idx === activeTurnIndex
+                    ? "text-[#1D4ED8] font-semibold underline underline-offset-4"
+                    : "text-[#57564F] hover:text-[#161615]"
+                }`}
+              >
+                0{idx + 1}. {t.topicLabel}
+              </button>
+            ))}
+          </div>
+        )}
 
-                  {/* Synthesized Academic Response */}
-                  <div className="pl-0.5">
-                    <MarkdownRenderer content={turn.response} />
-                  </div>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+          {/* LEFT / MAIN READING COLUMN (7/12) — Monograph Synthesis */}
+          <article className="lg:col-span-7">
+            {/* Quiet Monospace Provenance Line */}
+            <div className="font-mono-tech text-xs text-[#57564F] mb-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span className="uppercase tracking-wider text-[#1D4ED8]">
+                {activeTurn?.domain || "Computer Networking"}
+              </span>
+              <span>·</span>
+              <span>
+                Stage-1 Pool: {activeTurn?.telemetry?.k_retrieved || 15} passages
+              </span>
+              <span>→</span>
+              <span>
+                Stage-2 Reranked: Top {activeTurn?.telemetry?.top_n || 5}
+              </span>
+              <span>·</span>
+              <span>{activeTurn?.telemetry?.rerank_ms || 0.9} ms</span>
+            </div>
 
-                  {/* Interactive Textbook Citations Bar */}
-                  {turn.citations && turn.citations.length > 0 && (
-                    <div className="mt-4 pt-3 border-t border-[#D8D5CB]">
-                      <div className="flex items-center justify-between font-mono-tech text-[11px] text-[#57564F] mb-2">
-                        <span>STAGE-2 RERANKED TEXTBOOK CITATIONS (CLICK TO INSPECT EXCERPT)</span>
+            {/* Monograph Question Headline (Instrument Serif, No Gray Box or Side Stripe) */}
+            <h1 className="font-serif-display text-3xl sm:text-[38px] text-[#161615] leading-[1.18] tracking-tight mb-6">
+              {activeTurn?.query}
+            </h1>
+
+            {/* Grounded Academic Prose & Protocol Tables */}
+            <div className="border-t border-[#161615] pt-6">
+              <MarkdownRenderer content={activeTurn?.response || ""} />
+            </div>
+
+            {/* Footnote Index Links & Further Reading Inquiries */}
+            <div className="mt-10 pt-6 border-t border-[#D8D5CB] grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <div>
+                <h2 className="font-mono-tech text-xs uppercase tracking-wider text-[#57564F] mb-2.5">
+                  Cited Textbook Passages
+                </h2>
+                <ol className="space-y-1.5 font-mono-tech text-xs">
+                  {activeCitations.map((cit, cIdx) => (
+                    <li key={`${cit.chunk_id}-${cIdx}`}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedCitationIndex(cIdx);
+                          setMarginView("evidence");
+                        }}
+                        className={`text-left transition-colors ${
+                          selectedCitationIndex === cIdx && marginView === "evidence"
+                            ? "text-[#1D4ED8] font-semibold"
+                            : "text-[#57564F] hover:text-[#161615]"
+                        }`}
+                      >
+                        [{cit.final_rank}] {cit.book_title}, p. {cit.page}
+                        {cit.rank_delta > 0 ? ` (+${cit.rank_delta} rank)` : ""}
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+
+              {activeTurn?.followUps && activeTurn.followUps.length > 0 && (
+                <div>
+                  <h2 className="font-mono-tech text-xs uppercase tracking-wider text-[#57564F] mb-2.5">
+                    Related Coursework Questions
+                  </h2>
+                  <ul className="space-y-2 text-xs">
+                    {activeTurn.followUps.map((fup, fIdx) => (
+                      <li key={fIdx}>
                         <button
                           type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setActiveTurnIndex(tIdx);
-                            setMobileTab("inspector");
-                          }}
-                          className="text-[#1D4ED8] hover:underline"
+                          onClick={() => executeQuery(fup)}
+                          className="text-left text-[#161615] hover:text-[#1D4ED8] underline decoration-[#D8D5CB] hover:decoration-[#1D4ED8] underline-offset-4 leading-relaxed transition-colors"
                         >
-                          Open Inspector →
+                          {fup} →
                         </button>
-                      </div>
-                      <div className="flex flex-wrap gap-1.5">
-                        {turn.citations.map((cit, cIdx) => {
-                          const isCitActive =
-                            isSelectedTurn && selectedCitationIndex === cIdx;
-                          return (
-                            <button
-                              key={`${cit.chunk_id}-${cIdx}`}
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setActiveTurnIndex(tIdx);
-                                setSelectedCitationIndex(cIdx);
-                                if (window.innerWidth < 1024) {
-                                  setMobileTab("inspector");
-                                }
-                              }}
-                              className={`font-mono-tech text-[11px] px-2.5 py-1 border text-left transition-colors flex items-center gap-1.5 ${
-                                isCitActive
-                                  ? "border-[#1D4ED8] bg-[#1D4ED8] text-[#F6F5F0]"
-                                  : "border-[#D8D5CB] bg-[#ECEAE2]/70 text-[#161615] hover:border-[#161615]"
-                              }`}
-                            >
-                              <span className="font-semibold">#{cit.final_rank}</span>
-                              <span className="truncate max-w-[180px] sm:max-w-[230px]">
-                                {cit.book_title}
-                              </span>
-                              <span className="opacity-80">p.{cit.page}</span>
-                              {cit.rank_delta > 0 && (
-                                <span
-                                  className={`px-1 text-[10px] ${
-                                    isCitActive
-                                      ? "bg-[#F6F5F0] text-[#047857]"
-                                      : "bg-[#047857]/15 text-[#047857]"
-                                  }`}
-                                >
-                                  +{cit.rank_delta}↑
-                                </span>
-                              )}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          </article>
 
-                  {/* Follow-up Coursework Prompts */}
-                  {turn.followUps && turn.followUps.length > 0 && (
-                    <div className="mt-3.5 pt-2.5 border-t border-dashed border-[#D8D5CB]">
-                      <div className="font-mono-tech text-[10px] uppercase tracking-wider text-[#57564F] mb-1.5">
-                        Suggested Follow-Up Questions
-                      </div>
-                      <div className="flex flex-col gap-1.5">
-                        {turn.followUps.map((fup, fIdx) => (
-                          <button
-                            key={fIdx}
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              executeQuery(fup);
-                            }}
-                            className="text-left text-xs text-[#1D4ED8] hover:text-[#161615] font-medium flex items-baseline gap-1.5 py-0.5"
-                          >
-                            <span className="font-mono-tech text-[11px]">→</span>
-                            <span>{fup}</span>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </article>
-              );
-            })}
-
-            {isProcessing && (
-              <div className="py-4 px-3 border border-[#D8D5CB] bg-[#ECEAE2]/50 font-mono-tech text-xs text-[#57564F]">
-                Retrieving Top-15 candidates from ChromaDB & executing Stage-2 Reranker...
-              </div>
-            )}
-            <div ref={streamEndRef} />
-          </div>
-
-          {/* Sticky Bottom Query Composer */}
-          <div className="p-3.5 sm:p-4 border-t border-[#D8D5CB] bg-[#ECEAE2]/75">
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                executeQuery(input);
-              }}
-              className="flex flex-col gap-2"
-            >
-              <div className="flex items-stretch gap-2">
-                <textarea
-                  aria-label="Ask a networking, wireless, cybersecurity, or OS question"
-                  placeholder="Ask about TCP 3-way handshake, OSPF vs BGP, IEEE 802.11 CSMA/CA, CIA Triad, TLS, or OS deadlock..."
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  onKeyDown={handleKeyDown}
-                  rows={2}
-                  className="flex-1 px-3 py-2 bg-[#F6F5F0] border border-[#D8D5CB] focus:border-[#161615] focus:outline-none text-sm text-[#161615] placeholder-[#57564F] resize-none"
-                />
+          {/* RIGHT / TUFTE MARGIN COLUMN (5/12) — Verbatim Primary Sources & Corpus Index */}
+          <aside className="lg:col-span-5 lg:border-l lg:border-[#D8D5CB] lg:pl-10">
+            {/* Simple Typographic Tab Switcher (No Boxed Buttons) */}
+            <div className="flex items-baseline justify-between border-b border-[#161615] pb-2.5 mb-5">
+              <div className="flex items-baseline gap-6 font-mono-tech text-xs">
                 <button
-                  type="submit"
-                  disabled={isProcessing || !input.trim()}
-                  className="px-4 bg-[#161615] hover:bg-[#1D4ED8] disabled:bg-[#D8D5CB] text-[#F6F5F0] font-mono-tech text-xs uppercase tracking-wider transition-colors shrink-0"
-                >
-                  Query →
-                </button>
-              </div>
-              <div className="flex items-center justify-between font-mono-tech text-[11px] text-[#57564F]">
-                <span>Enter to submit · Shift+Enter for new line</span>
-                <span>Bilingual (ID / EN) Technical Query Support</span>
-              </div>
-            </form>
-          </div>
-        </section>
-
-        {/* COLUMN 03 (4/12 Desktop) · Stage-1 vs Stage-2 Reranking & Verbatim Excerpt Inspector */}
-        <aside
-          className={`lg:col-span-4 flex flex-col ${
-            mobileTab === "inspector" ? "flex" : "hidden lg:flex"
-          }`}
-        >
-          {/* Inspector Header */}
-          <div className="p-4 border-b border-[#D8D5CB] bg-[#ECEAE2]/50">
-            <span className="font-mono-tech text-[11px] uppercase tracking-wider text-[#57564F] block">
-              03 / Two-Stage Retrieval Telemetry
-            </span>
-            <h2 className="font-serif-display text-xl text-[#161615] leading-tight mt-0.5">
-              Stage-1 Vector vs. Stage-2 Reranker Inspector
-            </h2>
-          </div>
-
-          {/* Open-Canvas 4-Metric Hairline Strip */}
-          <div className="grid grid-cols-4 border-b border-[#D8D5CB] divide-x divide-[#D8D5CB] bg-[#F6F5F0]">
-            <div className="p-3">
-              <div className="font-mono-tech text-[10px] uppercase text-[#57564F]">
-                Stage-1 Pool
-              </div>
-              <div className="font-mono-tech text-base font-semibold text-[#161615] mt-0.5">
-                K = {activeTurn?.telemetry?.k_retrieved || 15}
-              </div>
-            </div>
-            <div className="p-3">
-              <div className="font-mono-tech text-[10px] uppercase text-[#57564F]">
-                Stage-2 Top-N
-              </div>
-              <div className="font-mono-tech text-base font-semibold text-[#1D4ED8] mt-0.5">
-                N = {activeTurn?.telemetry?.top_n || 5}
-              </div>
-            </div>
-            <div className="p-3">
-              <div className="font-mono-tech text-[10px] uppercase text-[#57564F]">
-                Top-1 Gain
-              </div>
-              <div className="font-mono-tech text-base font-semibold text-[#047857] mt-0.5">
-                {(activeTurn?.telemetry?.top1_rank_gain || 0) >= 0
-                  ? `+${activeTurn?.telemetry?.top1_rank_gain || 0} ↑`
-                  : `${activeTurn?.telemetry?.top1_rank_gain} ↓`}
-              </div>
-            </div>
-            <div className="p-3">
-              <div className="font-mono-tech text-[10px] uppercase text-[#57564F]">
-                Rerank Time
-              </div>
-              <div className="font-mono-tech text-base font-semibold text-[#161615] mt-0.5">
-                {activeTurn?.telemetry?.rerank_ms || 1.9}ms
-              </div>
-            </div>
-          </div>
-
-          {/* Reranked Chunks Ledger (#1 - #5) */}
-          <div className="p-4 flex-1 overflow-y-auto max-h-[calc(100vh-210px)] scrollbar-subtle divide-y divide-[#D8D5CB]">
-            {activeCitations.map((cit, idx) => {
-              const isSelected = idx === selectedCitationIndex;
-              const delta = cit.rank_delta || 0;
-              return (
-                <div
-                  key={`${cit.chunk_id}-${idx}`}
-                  onClick={() => setSelectedCitationIndex(idx)}
-                  className={`py-3.5 px-2.5 transition-colors cursor-pointer ${
-                    isSelected
-                      ? "bg-[#ECEAE2]/90 border-l-2 border-[#1D4ED8]"
-                      : "hover:bg-[#ECEAE2]/40"
+                  type="button"
+                  onClick={() => setMarginView("evidence")}
+                  className={`uppercase tracking-wider text-left whitespace-nowrap transition-colors ${
+                    marginView === "evidence"
+                      ? "text-[#161615] font-semibold"
+                      : "text-[#78766E] hover:text-[#161615]"
                   }`}
                 >
-                  {/* Top Row: Final Rank, Initial Rank, Rank Shift Badge */}
-                  <div className="flex items-center justify-between gap-2 mb-1.5">
-                    <div className="flex items-center gap-2 font-mono-tech text-xs">
-                      <span className="font-bold text-[#161615]">
-                        RANK #{cit.final_rank}
-                      </span>
-                      <span className="text-[#57564F] text-[11px]">
-                        (Stage-1: #{cit.initial_rank})
-                      </span>
-                    </div>
+                  Primary Sources ({activeCitations.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMarginView("corpus")}
+                  className={`uppercase tracking-wider text-left whitespace-nowrap transition-colors ${
+                    marginView === "corpus"
+                      ? "text-[#161615] font-semibold"
+                      : "text-[#78766E] hover:text-[#161615]"
+                  }`}
+                >
+                  Indexed Books ({textbooks.length})
+                </button>
+              </div>
+            </div>
 
-                    <span
-                      className={`font-mono-tech text-[11px] px-1.5 py-0.5 border ${
-                        delta > 0
-                          ? "border-[#047857] text-[#047857] bg-[#047857]/10"
-                          : delta < 0
-                          ? "border-[#B45309] text-[#B45309]"
-                          : "border-[#D8D5CB] text-[#57564F]"
-                      }`}
-                    >
-                      {delta > 0
-                        ? `Promoted +${delta} ↑`
-                        : delta < 0
-                        ? `Shifted ${delta} ↓`
-                        : "Rank Retained ="}
-                    </span>
-                  </div>
+            {marginView === "evidence" ? (
+              <div>
+                <p className="text-xs text-[#57564F] mb-5 leading-relaxed">
+                  Verbatim textbook passages promoted from the top-15 ChromaDB vector candidates by the Stage-2 hybrid BM25 and technical-phrase reranker.
+                </p>
 
-                  {/* Book Title & Page Citation */}
-                  <div className="text-xs font-semibold text-[#161615] leading-snug">
-                    {cit.book_title}
-                  </div>
-                  <div className="font-mono-tech text-[11px] text-[#57564F] mt-0.5 flex flex-wrap items-center justify-between gap-1">
-                    <span>
-                      {cit.authors} · <strong className="text-[#161615]">Page {cit.page}</strong>
-                    </span>
-                    <span className="text-[10px] text-[#57564F]">{cit.domain}</span>
-                  </div>
+                <div className="divide-y divide-[#D8D5CB]">
+                  {activeCitations.map((cit, idx) => {
+                    const isActive = idx === selectedCitationIndex;
+                    const delta = cit.rank_delta || 0;
+                    return (
+                      <div
+                        key={`${cit.chunk_id}-${idx}`}
+                        onClick={() => setSelectedCitationIndex(idx)}
+                        className="py-5 first:pt-0 cursor-pointer group"
+                      >
+                        {/* Citation Header: Footnote Number, Textbook Title, Page */}
+                        <div className="flex items-baseline justify-between gap-3 mb-1">
+                          <h3
+                            className={`text-sm font-semibold leading-snug transition-colors ${
+                              isActive
+                                ? "text-[#1D4ED8]"
+                                : "text-[#161615] group-hover:text-[#1D4ED8]"
+                            }`}
+                          >
+                            <span className="font-mono-tech text-xs mr-1.5">
+                              [{cit.final_rank}]
+                            </span>
+                            {cit.book_title}
+                          </h3>
+                          <span className="font-mono-tech text-xs text-[#161615] shrink-0">
+                            p. {cit.page}
+                          </span>
+                        </div>
 
-                  {/* Score Comparison Bars (Stage-2 Rerank vs Stage-1 Vector) */}
-                  <div className="mt-2.5 space-y-1.5 font-mono-tech text-[11px]">
-                    <div>
-                      <div className="flex justify-between text-[10px] mb-0.5">
-                        <span className="text-[#1D4ED8] font-medium">
-                          STAGE-2 RERANK SCORE
-                        </span>
-                        <span className="text-[#161615] font-semibold">
-                          {Number(cit.rerank_score).toFixed(2)}
-                        </span>
+                        {/* Single Quiet Monospace Telemetry Line (No Progress Bars, No Pills) */}
+                        <div className="font-mono-tech text-[11px] text-[#57564F] mb-2.5">
+                          {cit.authors} · Rerank {Number(cit.rerank_score).toFixed(2)} (Vector{" "}
+                          {Number(cit.vector_score).toFixed(2)})
+                          {delta > 0
+                            ? ` · Promoted from #${cit.initial_rank}`
+                            : ` · Stage-1 #${cit.initial_rank}`}
+                        </div>
+
+                        {/* Verbatim Textbook Excerpt directly on open canvas */}
+                        <p className="text-xs text-[#33322E] leading-relaxed font-normal">
+                          “{cit.excerpt}”
+                        </p>
                       </div>
-                      <div className="w-full h-1.5 bg-[#D8D5CB]">
-                        <div
-                          className="h-1.5 bg-[#1D4ED8]"
-                          style={{
-                            width: `${Math.min(100, Math.round(cit.rerank_score * 100))}%`,
-                          }}
-                        />
-                      </div>
-                    </div>
-
-                    <div>
-                      <div className="flex justify-between text-[10px] mb-0.5">
-                        <span className="text-[#57564F]">STAGE-1 VECTOR SIMILARITY</span>
-                        <span className="text-[#57564F]">
-                          {Number(cit.vector_score).toFixed(2)}
-                        </span>
-                      </div>
-                      <div className="w-full h-1 bg-[#D8D5CB]">
-                        <div
-                          className="h-1 bg-[#57564F]"
-                          style={{
-                            width: `${Math.min(100, Math.round(cit.vector_score * 100))}%`,
-                          }}
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Verbatim Textbook Excerpt & Chunk ID */}
-                  <div className="mt-2.5 pt-2 border-t border-[#D8D5CB]/80">
-                    <div className="font-mono-tech text-[10px] text-[#57564F] truncate mb-1">
-                      ID: {cit.chunk_id}
-                    </div>
-                    <blockquote className="text-xs text-[#161615] bg-[#F6F5F0] border-l-2 border-[#161615] pl-2.5 py-1.5 leading-relaxed font-normal">
-                      "{cit.excerpt}"
-                    </blockquote>
-                  </div>
+                    );
+                  })}
                 </div>
-              );
-            })}
-          </div>
-        </aside>
+              </div>
+            ) : (
+              <div>
+                <p className="text-xs text-[#57564F] mb-5 leading-relaxed">
+                  All {stats.totalChunksIndexed.toLocaleString()} vector chunks are segmented using{" "}
+                  <code className="font-mono-tech text-[11px]">chunk_size=800</code> and{" "}
+                  <code className="font-mono-tech text-[11px]">overlap=80</code> with page-level provenance.
+                </p>
+
+                <div className="divide-y divide-[#D8D5CB]">
+                  {textbooks.map((book, idx) => (
+                    <div key={book.sourcePath} className="py-3.5 first:pt-0">
+                      <div className="flex items-baseline justify-between gap-3">
+                        <span className="text-sm font-medium text-[#161615] leading-snug">
+                          <span className="font-mono-tech text-xs text-[#57564F] mr-2">
+                            0{idx + 1}
+                          </span>
+                          {book.shortTitle}
+                        </span>
+                        <span className="font-mono-tech text-xs text-[#161615] shrink-0">
+                          {book.totalChunks.toLocaleString()} chunks
+                        </span>
+                      </div>
+                      <div className="font-mono-tech text-[11px] text-[#57564F] mt-0.5 pl-6">
+                        {book.authors} · {book.domain}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </aside>
+        </div>
       </main>
 
-      {/* Factual Single-Line Editorial Footer */}
-      <footer className="border-t border-[#D8D5CB] bg-[#ECEAE2]/60 py-3 px-4 sm:px-6">
-        <div className="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 font-mono-tech text-[11px] text-[#57564F]">
+      {/* 03 · Quiet Factual Colophon Footer */}
+      <footer className="border-t border-[#D8D5CB] py-5 px-5 sm:px-8 mt-12">
+        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 font-mono-tech text-xs text-[#57564F]">
           <span>
-            Krowten Academic RAG · 8 Textbooks · 11,326 ChromaDB Chunks · Stage-2 Hybrid Reranker
+            Krowten · Two-Stage Academic RAG (ChromaDB Top-15 → Stage-2 Reranker Top-5)
           </span>
           <span>
-            Engineered by{" "}
             <a
               href="https://fatoni.dev"
               target="_blank"
               rel="noreferrer"
-              className="text-[#161615] underline hover:text-[#1D4ED8]"
+              className="text-[#161615] hover:text-[#1D4ED8] underline decoration-[#D8D5CB] underline-offset-4"
             >
               Fatoni Murfid Syaafii
             </a>{" "}
-            · FastAPI + ChromaDB + React
+            · Universitas Brawijaya
           </span>
         </div>
       </footer>

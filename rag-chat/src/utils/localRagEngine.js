@@ -254,14 +254,16 @@ export function runClientSideRag(queryText, topK = 15, topN = 5) {
     const bigramScore =
       bigrams.length > 0 ? Math.min(1, exactBigrams / Math.max(Math.min(bigrams.length, 3), 1)) : 0;
 
-    // Penalize general preface / author bio / back-of-book index chunks when specific technical chunks exist
+    // Penalize general preface / author bio / back-of-book index / end-of-chapter homework problem chunks
     const pageRangeMatches = (textLower.match(/\d{2,3}[–-]\d{2,3}/g) || []).length;
+    const isHomeworkProblem = /\bp\d{1,2}\.\s+(consider|suppose)\b/.test(textLower);
     const prefacePenalty =
       textLower.includes("about the authors") ||
       textLower.includes("welcome to the eighth edition") ||
       textLower.includes(" index ") ||
       /^\d+\s+index\b/.test(textLower) ||
-      pageRangeMatches >= 3
+      pageRangeMatches >= 3 ||
+      isHomeworkProblem
         ? 0.38
         : 0;
 
