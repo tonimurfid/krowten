@@ -81,16 +81,19 @@ chatbot_matkul_network/
 ├── get_embedding_function.py   # Embedding provider config (OpenAI text-embedding-3-small / Ollama)
 ├── app.py                      # Streamlit evaluation client
 ├── test_rag.py                 # Pytest unit & integration suite for reranker, citations, and FastAPI
-├── test_case.py                # Synthetic coursework benchmark question generator
 ├── requirements.txt            # Python backend dependencies
 ├── .env.example                # Environment variable template
+├── LICENSE                     # MIT License
 └── rag-chat/                   # React + Tailwind CSS Editorial RAG & Reranking Workbench
     ├── public/
+    │   ├── assets/icon.png
+    │   ├── index.html
+    │   └── manifest.json
     └── src/
         ├── App.js              # 3-Column Editorial Workbench (Corpus + Q&A Stream + Rerank Inspector)
         ├── MarkdownRenderer.jsx
         ├── data/
-        │   └── corpusChunks.json   # 140 verbatim ChromaDB textbook chunks for offline/Vercel execution
+        │   └── corpusChunks.json   # 135 verbatim ChromaDB textbook chunks for offline/Vercel execution
         └── utils/
             └── localRagEngine.js   # Client-side Stage-1 + Stage-2 BM25/Semantic Reranker & synthesis
 ```
