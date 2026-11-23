@@ -83,10 +83,19 @@ def get_llm_client():
     if _llm_client is None:
         from openai import OpenAI
 
-        api_key = os.getenv("API_KEY") or os.getenv("DEEPSEEK_API_KEY") or os.getenv("OPENAI_API_KEY")
-        base_url = os.getenv("LLM_BASE_URL", "https://api.deepseek.com")
-        if not api_key:
-            raise RuntimeError("No LLM API_KEY or OPENAI_API_KEY configured in environment.")
+        api_key = (
+            os.getenv("API_KEY")
+            or os.getenv("DEEPSEEK_API_KEY")
+            or os.getenv("GROQ_API_KEY")
+            or os.getenv("OPENAI_API_KEY")
+            or "free-pollinations"
+        )
+        default_base = (
+            "https://text.pollinations.ai/openai"
+            if api_key == "free-pollinations"
+            else "https://api.deepseek.com"
+        )
+        base_url = os.getenv("LLM_BASE_URL", default_base)
         _llm_client = OpenAI(api_key=api_key, base_url=base_url)
     return _llm_client
 

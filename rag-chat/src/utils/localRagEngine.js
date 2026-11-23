@@ -562,3 +562,112 @@ export function getCorpusMetadata() {
     textbooks: corpusData.textbooks
   };
 }
+
+/**
+ * Call a live OpenAI-compatible LLM endpoint grounded strictly in the Top-5
+ * Stage-2 reranked textbook passages.
+ *
+ * Defaults to the zero-key free endpoint (`https://text.pollinations.ai/openai`),
+ * and also supports custom endpoints (Groq, OpenRouter, DeepSeek, OpenAI) if configured.
+ */
+export async function generateLiveLlmAnswer({
+  queryText,
+  citations,
+  history = [],
+  llmConfig = {}
+}) {
+  const endpoint =
+    (llmConfig.endpoint || "https://text.pollinations.ai/openai").trim();
+  const model = (llmConfig.model || "openai").trim();
+  const apiKey = (llmConfig.apiKey || "").trim();
+
+  const contextBlocks = (citations || [])
+    .map(
+      (c) =>
+        `[${c.final_rank}] ${c.book_title} (Page ${c.page}, Authors: ${c.authors}, Rerank Score: ${c.rerank_score}):\n"${c.content || c.excerpt}"`
+    )
+    .join("\n\n---\n\n");
+
+  const systemPrompt = [
+    "You are Krowten, a rigorous academic AI assistant for Computer Networking, Wireless Systems, Cybersecurity, Operating Systems, and Computer Architecture.",
+    "Answer the user's question accurately using the Stage-2 Reranked textbook passages provided below.",
+    "Rules:",
+    "1. Cite the textbook passages inline using bracketed numbers like [1], [2] and mention the textbook name and page number when relevant.",
+    "2. Respond in the same language as the user's question (Indonesian or English), keeping standard technical terms (e.g., SYN, ACK, CSMA/CA, OSPF, BGP, CIA Triad, TLB).",
+    "3. Format clearly with concise Markdown headings, bullet points, or a protocol comparison table when helpful.",
+    "",
+    "=== STAGE-2 RERANKED TEXTBOOK CONTEXT (TOP-5 FROM 11,326 CHROMADB CHUNKS) ===",
+    contextBlocks
+  ].join("\n");
+
+  const recentHistory = history
+    .slice(-4)
+    .flatMap((turn) => [
+      { role: "user", content: turn.query },
+      { role: "assistant", content: turn.response }
+    ]);
+
+  const headers = {
+    "Content-Type": "application/json"
+  };
+  if (apiKey) {
+    headers.Authorization = `Bearer ${apiKey}`;
+  }
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 18000);
+
+  try {
+    const t0 = performance.now();
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        model,
+        messages: [
+          { role: "system", content: systemPrompt },
+          ...recentHistory,
+          { role: "user", content: queryText }
+        ],
+        temperature: 0.25
+      }),
+      signal: controller.signal
+    });
+    clearTimeout(timeoutId);
+
+    if (!response.ok) {
+      throw new Error(`LLM HTTP ${response.status}`);
+    }
+
+    const contentType = response.headers.get("content-type") || "";
+    let textContent = "";
+    if (contentType.includes("application/json")) {
+      const data = await response.json();
+      textContent =
+        data?.choices?.[0]?.message?.content ||
+        data?.response ||
+        "";
+    } else {
+      textContent = await response.text();
+    }
+
+    const cleaned = (textContent || "").trim();
+    if (!cleaned || cleaned.length < 20) {
+      throw new Error("Empty LLM response");
+    }
+
+    const genMs = Number((performance.now() - t0).toFixed(1));
+    return {
+      ok: true,
+      response: cleaned,
+      generation_ms: genMs,
+      llm_provider: apiKey ? `${model} (Custom API)` : "Live LLM (OpenAI-Compatible Free API)"
+    };
+  } catch (err) {
+    clearTimeout(timeoutId);
+    return {
+      ok: false,
+      error: err.message || "LLM request failed"
+    };
+  }
+}

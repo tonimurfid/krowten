@@ -1,6 +1,6 @@
 {
   "short_name": "Krowten",
-  "name": "Krowten — Academic RAG & Stage-2 Reranking Workbench",
+  "name": "Krowten — Network & Cybersecurity RAG Console",
   "icons": [
     {
       "src": "assets/icon.png",
@@ -10,6 +10,6 @@
   ],
   "start_url": ".",
   "display": "standalone",
-  "theme_color": "#F6F5F0",
-  "background_color": "#F6F5F0"
+  "theme_color": "#0B0C0E",
+  "background_color": "#0B0C0E"
 }

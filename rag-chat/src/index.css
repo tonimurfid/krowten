@@ -3,13 +3,16 @@
 @tailwind utilities;
 
 :root {
-  --bg: #F6F5F0;
-  --surface: #EFECE4;
-  --border: #D8D5CB;
-  --ink: #161615;
-  --muted: #57564F;
-  --subtle: #78766E;
-  --accent: #1D4ED8;
+  --bg: #0B0C0E;
+  --surface: #121417;
+  --surface-hover: #171A1E;
+  --border: #23272E;
+  --border-strong: #323842;
+  --ink: #ECEEF2;
+  --body: #CFD4DC;
+  --muted: #8E95A2;
+  --emerald: #10B981;
+  --amber: #F59E0B;
 }
 
 * {
@@ -22,47 +25,58 @@ body {
   padding: 0;
   background-color: var(--bg);
   color: var(--ink);
-  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  font-size: 15.5px;
-  line-height: 1.7;
+  font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 15px;
+  line-height: 1.68;
   -webkit-font-smoothing: antialiased;
 }
 
-.font-serif-display {
-  font-family: "Instrument Serif", Georgia, serif;
+.font-sans-eng {
+  font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 .font-mono-tech {
-  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
 }
 
-/* Open-Canvas Monograph Prose */
+/* Dark Matte Engineering Markdown Prose */
 .editorial-markdown {
-  color: var(--ink);
-  font-size: 0.98rem;
-  line-height: 1.75;
+  color: var(--body);
+  font-size: 0.94rem;
+  line-height: 1.72;
 }
 
 .editorial-markdown h1,
 .editorial-markdown h2 {
-  display: none; /* Question title is already rendered as the Monograph Headline */
+  color: var(--ink);
+  font-family: "IBM Plex Sans", sans-serif;
+  font-size: 1.08rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin-top: 1.25rem;
+  margin-bottom: 0.55rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.editorial-markdown h1:first-child,
+.editorial-markdown h2:first-child {
+  margin-top: 0;
 }
 
 .editorial-markdown h3 {
-  font-family: "Plus Jakarta Sans", sans-serif;
   color: var(--ink);
-  font-size: 1.02rem;
+  font-family: "IBM Plex Sans", sans-serif;
+  font-size: 0.96rem;
   font-weight: 600;
-  letter-spacing: -0.01em;
-  margin-top: 1.85rem;
-  margin-bottom: 0.55rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--border);
+  margin-top: 1.2rem;
+  margin-bottom: 0.45rem;
 }
 
 .editorial-markdown p {
-  margin: 0.75rem 0;
-  max-width: 66ch;
+  margin: 0.65rem 0;
+  max-width: 68ch;
 }
 
 .editorial-markdown p:first-child {
@@ -71,9 +85,9 @@ body {
 
 .editorial-markdown ul,
 .editorial-markdown ol {
-  margin: 0.65rem 0 1rem 0;
-  padding-left: 1.25rem;
-  max-width: 66ch;
+  margin: 0.55rem 0 0.9rem 0;
+  padding-left: 1.3rem;
+  max-width: 68ch;
 }
 
 .editorial-markdown ul {
@@ -85,58 +99,61 @@ body {
 }
 
 .editorial-markdown li {
-  margin-bottom: 0.4rem;
-  padding-left: 0.2rem;
+  margin-bottom: 0.35rem;
 }
 
 .editorial-markdown strong {
   font-weight: 600;
-  color: #111110;
+  color: #FFFFFF;
 }
 
 .editorial-markdown code {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 0.82rem;
-  color: #161615;
-  background-color: #EAE7DD;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.81rem;
+  color: #10B981;
+  background-color: #15181C;
+  border: 1px solid #23272E;
   padding: 0.1rem 0.35rem;
 }
 
 .editorial-markdown pre {
-  background-color: #161615;
-  color: #F6F5F0;
-  padding: 1rem 1.15rem;
+  background-color: #08090B;
+  color: #ECEEF2;
+  border: 1px solid var(--border);
+  padding: 0.9rem 1.05rem;
   overflow-x: auto;
-  margin: 1.1rem 0;
+  margin: 0.9rem 0;
 }
 
 .editorial-markdown pre code {
   background-color: transparent;
-  color: #F6F5F0;
+  color: #ECEEF2;
+  border: none;
   padding: 0;
   font-size: 0.8rem;
 }
 
 .editorial-markdown blockquote {
+  border-left: 2px solid var(--emerald);
+  padding-left: 0.85rem;
   color: var(--muted);
-  margin: 1rem 0;
-  font-style: italic;
+  margin: 0.85rem 0;
 }
 
-/* Open-Canvas Hairline Table (No Boxed Background Fill Clutter) */
+/* Dark Matte Hairline Specification Table */
 .editorial-markdown table {
   width: 100%;
   border-collapse: collapse;
-  margin: 1.35rem 0;
-  font-size: 0.86rem;
-  border-top: 1px solid var(--ink);
-  border-bottom: 1px solid var(--ink);
+  margin: 1.1rem 0;
+  font-size: 0.84rem;
+  border-top: 1px solid var(--border-strong);
+  border-bottom: 1px solid var(--border-strong);
 }
 
 .editorial-markdown th,
 .editorial-markdown td {
   border-bottom: 1px solid var(--border);
-  padding: 0.65rem 0.75rem 0.65rem 0;
+  padding: 0.55rem 0.75rem 0.55rem 0;
   text-align: left;
   vertical-align: top;
 }
@@ -148,12 +165,12 @@ body {
 
 .editorial-markdown th {
   color: var(--muted);
-  font-family: "JetBrains Mono", monospace;
+  font-family: "IBM Plex Mono", monospace;
   font-size: 0.72rem;
   font-weight: 500;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  border-bottom: 1px solid var(--ink);
+  letter-spacing: 0.05em;
+  border-bottom: 1px solid var(--border-strong);
 }
 
 @media (prefers-reduced-motion: reduce) {
