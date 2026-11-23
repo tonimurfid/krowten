@@ -1,8 +1,10 @@
-import { render, screen } from '@testing-library/react';
-import App from './App';
+import { render, screen } from "@testing-library/react";
+import App from "./App";
 
-test('renders learn react link', () => {
+test("renders Krowten Academic RAG Workbench header and initial walkthrough", () => {
   render(<App />);
-  const linkElement = screen.getByText(/learn react/i);
-  expect(linkElement).toBeInTheDocument();
+  const brandElements = screen.getAllByText(/Krowten/i);
+  expect(brandElements.length).toBeGreaterThan(0);
+  const stageElements = screen.getAllByText(/Stage-2 Reranker/i);
+  expect(stageElements.length).toBeGreaterThan(0);
 });

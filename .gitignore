@@ -1,0 +1,33 @@
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+rag-chat/.env
+rag-chat/.env.local
+
+# Python & FastAPI Backend
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+*.log
+server.log
+ngrok.log
+
+# Large Binary Textbooks & Local Chroma Vector Store
+chroma/
+data/*.pdf
+
+# Node & React Frontend Build Artifacts
+node_modules/
+rag-chat/node_modules/
+rag-chat/build/
+.npm
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

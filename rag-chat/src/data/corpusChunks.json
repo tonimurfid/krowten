@@ -1,0 +1,1428 @@
+{
+  "corpusStats": {
+    "totalChunksIndexed": 11326,
+    "totalTextbooks": 8,
+    "chunkSize": 800,
+    "chunkOverlap": 80,
+    "embeddingModel": "text-embedding-3-small",
+    "rerankerStage": "Stage-2 Hybrid Cross/Lexical Reranker (Top-15 -> Top-5)"
+  },
+  "textbooks": [
+    {
+      "sourcePath": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "shortTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "year": 2021,
+      "domain": "Networking",
+      "totalChunks": 2871
+    },
+    {
+      "sourcePath": "data/Abraham-Silberschatz-Operating-System-Concepts-10th-2018.pdf",
+      "shortTitle": "Operating System Concepts (10th Ed.)",
+      "authors": "A. Silberschatz, P. B. Galvin & G. Gagne",
+      "year": 2018,
+      "domain": "OS & Architecture",
+      "totalChunks": 4981
+    },
+    {
+      "sourcePath": "data/Computer Organization and Architecture 10th - William Stallings.pdf",
+      "shortTitle": "Computer Organization and Architecture (10th Ed.)",
+      "authors": "William Stallings",
+      "year": 2016,
+      "domain": "OS & Architecture",
+      "totalChunks": 2985
+    },
+    {
+      "sourcePath": "data/Wireless Communication Networks and Systems.pdf",
+      "shortTitle": "Wireless Communication Networks and Systems",
+      "authors": "Cory Beard & William Stallings",
+      "year": 2016,
+      "domain": "Wireless",
+      "totalChunks": 189
+    },
+    {
+      "sourcePath": "data/Cable and Wireless Networks_ Theory and Practice.pdf",
+      "shortTitle": "Cable and Wireless Networks: Theory and Practice",
+      "authors": "F. L. Lewis & E. Kranakis",
+      "year": 2015,
+      "domain": "Wireless",
+      "totalChunks": 168
+    },
+    {
+      "sourcePath": "data/Wireless Networking_ Understanding Internetworking Challenges.pdf",
+      "shortTitle": "Wireless Networking: Understanding Internetworking Challenges",
+      "authors": "Jack L. Burbank et al.",
+      "year": 2013,
+      "domain": "Wireless",
+      "totalChunks": 65
+    },
+    {
+      "sourcePath": "data/Fundamentals of Information Systems Security.pdf",
+      "shortTitle": "Fundamentals of Information Systems Security",
+      "authors": "David Kim & Michael G. Solomon",
+      "year": 2018,
+      "domain": "Cybersecurity",
+      "totalChunks": 53
+    },
+    {
+      "sourcePath": "data/Principal of Information Systems Security.pdf",
+      "shortTitle": "Principles of Information Systems Security",
+      "authors": "Gurpreet Dhillon",
+      "year": 2018,
+      "domain": "Cybersecurity",
+      "totalChunks": 14
+    }
+  ],
+  "chunks": [
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:16:0",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 16,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "core_reference",
+      "text": "xvi         PREFACE\nSteve Lai (Ohio State University)\nTom LaPorta (Penn State University)\nTim-Berners Lee (World Wide Web Consortium)\nArnaud Legout (INRIA)\nLee Leitner (Drexel University)\nBrian Levine (University of Massachusetts)\nChunchun Li (former NYU-Poly student)\nYong Liu (NYU-Poly)\nWilliam Liang (former University of Pennsylvania student)\nWillis Marti (Texas A&M University)\nNick McKeown (Stanford University)\nJosh McKinzie (Park University)\nDeep Medhi (University of Missouri, Kansas City)\nBob Metcalfe (International Data Group)\nVishal Misra (Columbia University)\nSue Moon (KAIST)\nJenni Moyer (Comcast)\nErich Nahum (IBM Research)\nChristos Papadopoulos (Colorado Sate University)\nGuru Parulkar (Open Networking Foundation)\nCraig Partridge (Colorado State University)\nRadia Perlman (Dell EMC)"
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:630:0",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 630,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "core_reference",
+      "text": "603\nPlease describe a few of the most exciting projects you have worked on during your \ncareer. What were the biggest challenges?\nIn the mid-90s at USC and ISI, I had the great fortune to work with the likes of Steve \nDeering, Mark Handley, and Van Jacobson on the design of multicast routing protocols (in \nparticular, PIM). I tried to carry many of the architectural design lessons from multicast \ninto the design of ecological monitoring arrays, where for the first time I really began to \ntake applications and multidisciplinary research seriously. The need for jointly innovating \nin the social and technological space is what interests me so much about my latest area of \nresearch, mobile health. The challenges in multicast routing, environmental sensing and \nAN INTERVIEW WITH…\nDeborah Estrin"
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:111:3",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 111,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "core_reference",
+      "text": "requests. For this reason, a data center, housing a large number of hosts, is often \nused to create a powerful virtual server. The most popular Internet services—such \nas search engines (e.g., Google, Bing, Baidu), Internet commerce (e.g., Amazon, \neBay, Alibaba), Web-based e-mail (e.g., Gmail and Yahoo Mail), social media (e.g., \nFacebook, Instagram, Twitter, and WeChat)—run in one or more data centers. As \ndiscussed in Section 1.3.3, Google has 19 data centers distributed around the world, \nwhich collectively handle search, YouTube, Gmail, and other services. A data center \ncan have hundreds of thousands of servers, which must be powered and maintained. \nAdditionally, the service providers must pay recurring interconnection and band-\nwidth costs for sending data from their data centers."
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:322:1",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 322,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "core_reference",
+      "text": "beyond R/3? Explain. Now consider Figure 3.46(c). If l′in increases beyond \nR/2, can lout increase beyond R/4 under the assumption that a packet will be \nforwarded twice on average from the router to the receiver? Explain.\n P40. Consider Figure 3.61. Assuming TCP Reno is the protocol experiencing the \nbehavior shown above, answer the following questions. In all cases, you \nshould provide a short discussion justifying your answer.\na. Identify the intervals of time when TCP slow start is operating.\nb. Identify the intervals of time when TCP congestion avoidance is operating.\nc. After the 16th transmission round, is segment loss detected by a triple \nduplicate ACK or by a timeout?\nd. After the 22nd transmission round, is segment loss detected by a triple \nduplicate ACK or by a timeout?\n0\n0\n2"
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:333:3",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 333,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "core_reference",
+      "text": "a packet by examining the value of one or more fields in the arriving packet’s header, \nand then using these header values to index into its forwarding table. The value stored \nin the forwarding table entry for those values indicates the outgoing link interface at \nthat router to which that packet is to be forwarded. For example, in Figure 4.2, a packet \nwith header field value of 0110 arrives to a router. The router indexes into its forward-\ning table and determines that the output link interface for this packet is interface 2. \nThe router then internally forwards the packet to interface 2. In Section 4.2, we’ll look \ninside a router and examine the forwarding function in much greater detail. Forward-\ning is the key function performed by the data-plane functionality of the network layer."
+    },
+    {
+      "id": "data/Abraham-Silberschatz-Operating-System-Concepts-10th-2018.pdf:9:0",
+      "source": "data/Abraham-Silberschatz-Operating-System-Concepts-10th-2018.pdf",
+      "page": 9,
+      "bookTitle": "Operating System Concepts (10th Ed.)",
+      "authors": "A. Silberschatz, P. B. Galvin & G. Gagne",
+      "domain": "OS & Architecture",
+      "topic": "core_reference",
+      "text": "viii\nPreface\nby the reviewers of the text, along with the many comments and suggestions\nwe received from readers of our previous editions and from our current and\nformer students. This Tenth Edition also reflects most of the curriculum guide-\nlines in the operating-systems area in Computer Science Curricula 2013, the most\nrecent curriculum guidelines for undergraduate degree programs in computer\nscience published by the IEEE Computing Society and the Association for Com-\nputing Machinery (ACM).\nWhat’s New in This Edition\nFor the Tenth Edition, we focused on revisions and enhancements aimed at\nlowering costs to the students, better engaging them in the learning process,\nand providing increased support for instructors.\nAccording to the publishing industry’s most trusted market research firm,"
+    },
+    {
+      "id": "data/Abraham-Silberschatz-Operating-System-Concepts-10th-2018.pdf:77:0",
+      "source": "data/Abraham-Silberschatz-Operating-System-Concepts-10th-2018.pdf",
+      "page": 77,
+      "bookTitle": "Operating System Concepts (10th Ed.)",
+      "authors": "A. Silberschatz, P. B. Galvin & G. Gagne",
+      "domain": "OS & Architecture",
+      "topic": "core_reference",
+      "text": "50\nChapter 1\nIntroduction\nversion control system is git, which is used for GNU/Linux, as well as other\nprograms (http://www.git-scm.com).\nDarwin, the core kernel component of macOS, is based on\nBSD\nUNIX and is open-sourced as well. That source code is available from\nhttp://www.opensource.apple.com/. Every macOS release has its open-source\ncomponents posted at that site. The name of the package that contains the\nkernel begins with “xnu.” Apple also provides extensive developer tools,\ndocumentation, and support at http://developer.apple.com.\nTHE STUDY OF OPERATING SYSTEMS\nThere has never been a more interesting time to study operating systems,\nand it has never been easier. The open-source movement has overtaken oper-\nating systems, causing many of them to be made available in both source and"
+    },
+    {
+      "id": "data/Abraham-Silberschatz-Operating-System-Concepts-10th-2018.pdf:127:0",
+      "source": "data/Abraham-Silberschatz-Operating-System-Concepts-10th-2018.pdf",
+      "page": 127,
+      "bookTitle": "Operating System Concepts (10th Ed.)",
+      "authors": "A. Silberschatz, P. B. Galvin & G. Gagne",
+      "domain": "OS & Architecture",
+      "topic": "core_reference",
+      "text": "98\nChapter 2\nOperating-System Structures\nKernighan’s Law\n“Debugging is twice as hard as writing the code in the first place. Therefore,\nif you write the code as cleverly as possible, you are, by definition, not smart\nenough to debug it.”\nMaking operating systems easier to understand, debug, and tune as they\nrun is an active area of research and practice. A new generation of kernel-\nenabled performance analysis tools has made significant improvements in how\nthis goal can be achieved. Next, we discuss BCC, a toolkit for dynamic kernel\ntracing in Linux.\n2.10.4\nBCC\nDebugging the interactions between user-level and kernel code is nearly\nimpossible without a toolset that understands both sets of code and can instru-\nment their interactions. For that toolset to be truly useful, it must be able to"
+    },
+    {
+      "id": "data/Abraham-Silberschatz-Operating-System-Concepts-10th-2018.pdf:148:0",
+      "source": "data/Abraham-Silberschatz-Operating-System-Concepts-10th-2018.pdf",
+      "page": 148,
+      "bookTitle": "Operating System Concepts (10th Ed.)",
+      "authors": "A. Silberschatz, P. B. Galvin & G. Gagne",
+      "domain": "OS & Architecture",
+      "topic": "core_reference",
+      "text": "3.2\nProcess Scheduling\n111\nPROCESS REPRESENTATION IN LINUX\nThe\nprocess\ncontrol\nblock\nin\nthe\nLinux\noperating\nsystem\nis\nrep-\nresented by the C structure task struct, which is found in the\n<include/linux/sched.h>\ninclude\nfile\nin\nthe\nkernel\nsource-code\ndirectory.\nThis\nstructure\ncontains\nall\nthe\nnecessary\ninformation\nfor\nrepresenting a process, including the state of the process, scheduling\nand memory-management information, list of open files, and pointers to the\nprocess’s parent and a list of its children and siblings. (A process’s parent\nis the process that created it; its children are any processes that it creates.\nIts siblings are children with the same parent process.) Some of these fields\ninclude:\nlong state;\n/* state of the process */\nstruct sched entity se;\n/* scheduling information */"
+    },
+    {
+      "id": "data/Abraham-Silberschatz-Operating-System-Concepts-10th-2018.pdf:158:0",
+      "source": "data/Abraham-Silberschatz-Operating-System-Concepts-10th-2018.pdf",
+      "page": 158,
+      "bookTitle": "Operating System Concepts (10th Ed.)",
+      "authors": "A. Silberschatz, P. B. Galvin & G. Gagne",
+      "domain": "OS & Architecture",
+      "topic": "core_reference",
+      "text": "3.3\nOperations on Processes\n121\nIn this instance, we are loading the Microsoft Windows mspaint.exe appli-\ncation. Beyond these two initial parameters, we use the default parameters for\ninheriting process and thread handles as well as specifying that there will be no\ncreation flags. We also use the parent’s existing environment block and starting\ndirectory. Last, we provide two pointers to the STARTUPINFO and PROCESS -\nINFORMATION structures created at the beginning of the program. In Figure\n3.8, the parent process waits for the child to complete by invoking the wait()\nsystem call. The equivalent of this in Windows is WaitForSingleObject(),\nwhich is passed a handle of the child process—pi.hProcess—and waits for\nthis process to complete. Once the child process exits, control returns from the"
+    },
+    {
+      "id": "data/Computer Organization and Architecture 10th - William Stallings.pdf:94:0",
+      "source": "data/Computer Organization and Architecture 10th - William Stallings.pdf",
+      "page": 94,
+      "bookTitle": "Computer Organization and Architecture (10th Ed.)",
+      "authors": "William Stallings",
+      "domain": "OS & Architecture",
+      "topic": "core_reference",
+      "text": "70    Chapter 2 / Performance Issues\nTable 2.6  SPEC CPU2006 Floating-Point Benchmarks\nBenchmark\nReference \ntime (hours)\nInstr count \n(billion)\nLanguage\nApplication \nArea\nBrief Description\n410.bwaves\n3.78\n1176\nFortran\nFluid \nDynamics\nComputes 3D transonic \ntransient laminar viscous \nflow.\n416.gamess\n5.44\n5189\nFortran\nQuantum \nChemistry\nQuantum chemical \ncomputations.\n433.milc\n2.55\n937\nC\nPhysics / \nQuantum \nChromody-\nnamics\nSimulates behavior of \nquarks and gluons.\n434.zeusmp\n2.53\n1566\nFortran\nPhysics / \nCFD\nComputational fluid \ndynamics simulation of \nastrophysical phenomena.\n435.gromacs\n1.98\n1958\nC, Fortran\nBiochemistry \n/ Molecular \nDynamics\nSimulates Newtonian \nequations of motion for \nhundreds to millions of \nparticles.\n436.\ncactusADM\n3.32\n1376\nC, Fortran\nPhysics / \nGeneral \nRelativity"
+    },
+    {
+      "id": "data/Computer Organization and Architecture 10th - William Stallings.pdf:269:0",
+      "source": "data/Computer Organization and Architecture 10th - William Stallings.pdf",
+      "page": 269,
+      "bookTitle": "Computer Organization and Architecture (10th Ed.)",
+      "authors": "William Stallings",
+      "domain": "OS & Architecture",
+      "topic": "core_reference",
+      "text": "7.4 / ­Interrupt-­Drive n I/   245\nThe Intel 8255A Programmable Peripheral Interface\nAs an example of an I/O module used for programmed I/O and ­interrupt-​­driven \nI/O, we consider the Intel 8255A Programmable Peripheral Interface. The 8255A is \na ­single-​­chip, ­general-​­purpose I/O module originally designed for use with the Intel \n80386 processor. It has since been cloned by other manufacturers and is a widely \nused peripheral controller chip. Its uses include as a controller for simple I/O devices \nfor microprocessors and in embedded systems, including microcontroller systems.\narchitecture and operation Figure 7.9 shows a general block diagram plus \nthe pin assignment for the 40-pin package in which it is housed. As shown on the pin \nlayout, the 8255A includes the following lines:\n■"
+    },
+    {
+      "id": "data/Computer Organization and Architecture 10th - William Stallings.pdf:280:0",
+      "source": "data/Computer Organization and Architecture 10th - William Stallings.pdf",
+      "page": 280,
+      "bookTitle": "Computer Organization and Architecture (10th Ed.)",
+      "authors": "William Stallings",
+      "domain": "OS & Architecture",
+      "topic": "core_reference",
+      "text": "256    Chapter 7 / Input/Output\nWith the availability of large amounts of ­last-​­level cache, a more efficient \ntechnique is possible, and is used by the Xeon E5-2600/4600. For output, when the \nI/O controller issues a read request, the MCH first checks to see if the data are in \nthe L3 cache. This is likely to be the case, if an application has recently written data \ninto the memory block to be output. In that case, the MCH directs data from the L3 \ncache to the I/O controller; no main memory accesses are needed. However, it also \ncauses the data to be evicted from cache, that is, the act of reading by an I/O device \nL3\nCache\n(2.5 MB)\nL2 (256 KB)\nL1 (64 KB)\nL3\nCache\n(2.5 MB)\nL3\nCache\n(2.5 MB)\nL3\nCache\n(2.5 MB)\nL3\nCache\n(2.5 MB)\nL3\nCache\n(2.5 MB)\nL3\nCache\n(2.5 MB)\nL3\nCache\n(2.5 MB)\nCore\n0"
+    },
+    {
+      "id": "data/Computer Organization and Architecture 10th - William Stallings.pdf:284:0",
+      "source": "data/Computer Organization and Architecture 10th - William Stallings.pdf",
+      "page": 284,
+      "bookTitle": "Computer Organization and Architecture (10th Ed.)",
+      "authors": "William Stallings",
+      "domain": "OS & Architecture",
+      "topic": "core_reference",
+      "text": "260    Chapter 7 / Input/Output\nin Chapter 17 but the details need not concern us here. Recall that there are two \ntechniques for dealing with an update to a cache line:\n■\n■Write through: All write operations are made to main memory as well as to \nthe cache, ensuring that main memory is always valid. Any other ­core–​­cache \nmodule can monitor traffic to main memory to maintain consistency within its \nown local cache.\n■\n■Write back: Updates are made only in the cache. When an update occurs, a \ndirty bit associated with the line is set. Then, when a block is replaced, it is \nwritten back to main memory if and only if the dirty bit is set.\nDDIO uses the ­write-​­back strategy in the L3 cache.\nA cache write operation may encounter a cache miss, which is dealt with by \none of two strategies:\n■"
+    },
+    {
+      "id": "data/Computer Organization and Architecture 10th - William Stallings.pdf:467:0",
+      "source": "data/Computer Organization and Architecture 10th - William Stallings.pdf",
+      "page": 467,
+      "bookTitle": "Computer Organization and Architecture (10th Ed.)",
+      "authors": "William Stallings",
+      "domain": "OS & Architecture",
+      "topic": "core_reference",
+      "text": "12.5 / INTEL x86 AND ARM OPERATION TYPES   443\nResult_pixel = A_pixel * fade + B_pixel * (1 - fade)\nThis calculation is performed on each pixel position in A and B. If a series of \nvideo frames is produced while gradually changing the fade value from 1 to 0 (scaled \nappropriately for an 8-bit integer), the result is to fade from image A to image B.\nFigure 12.11 shows the sequence of steps required for one set of pixels. The \n8-bit pixel components are converted to 16-bit elements to accommodate the MMX \n16-bit multiply capability. If these images use 640 * 480 resolution, and the dissolve \ntechnique uses all 255 possible values of the fade value, then the total number of \nR\nG\nB\nAlpha\nImage A\nR\nG\nB\nAlpha\nImage A\nAr3Ar2Ar1Ar0\nr3\nr2\nr1\nr0\nAr3\nAr2\nAr1\nSubtract\nAr0\nr3\nr2\nr1\nr0\nfade\n+\n+\n+\n+\nfade"
+    },
+    {
+      "id": "data/Wireless Communication Networks and Systems.pdf:51:0",
+      "source": "data/Wireless Communication Networks and Systems.pdf",
+      "page": 51,
+      "bookTitle": "Wireless Communication Networks and Systems",
+      "authors": "Cory Beard & William Stallings",
+      "domain": "Wireless",
+      "topic": "core_reference",
+      "text": "2.5 / Multiplexing  51\ndigital data stream mc(t). The scan operation is sufficiently rapid so that each buffer \nis emptied before more data can arrive. Thus, the data rate of mc(t) must at least \nequal the sum of the data rates of the mi(t). The digital signal mc(t) may be transmit-\nted directly, or passed through a modem so that an analog signal is transmitted. In \neither case, transmission is typically synchronous.\nThe transmitted data may have a format something like Figure 2.13b. The data \nare organized into frames. Each frame contains a cycle of time slots. In each frame, \n(a) Frequency division multiplexing\n(b) Time division multiplexing\nChannel 1\nChannel 2\nChannel 3\nChannel 4\nChannel 5\nChannel 6\nf1\nf2\nf3\nf4\nf5\nf6\nFrequency\nTime\nFrequency\nTime\nChannel 1\nChannel 2\nChannel 3\nChannel 4"
+    },
+    {
+      "id": "data/Wireless Communication Networks and Systems.pdf:21:1",
+      "source": "data/Wireless Communication Networks and Systems.pdf",
+      "page": 21,
+      "bookTitle": "Wireless Communication Networks and Systems",
+      "authors": "Cory Beard & William Stallings",
+      "domain": "Wireless",
+      "topic": "core_reference",
+      "text": "standards that define how wireless communications devices interact are quickly \nconverging, providing a global wireless network that delivers a wide variety of \nservices.\nFigure 1.1 highlights some of the key milestones in the development of wire-\nless communications.2 Wireless technologies have gradually migrated to higher fre-\nquencies. As will be seen in later chapters, higher frequencies enable the support of \ngreater data rates and throughput but require higher power, are more affected by \nobstructions, and have shorter effective range.\n1940\nSaphortwave\nradio\nBlack-and-\nwhite TV\nMobile\ntwo-way\nradio\nColor\nTV\nFM radio\nExperimental\ncommunications\nsatellite\nTerrestrial\nmicrowave\nInfrared\nwireless\nLAN\nWi-Fi\n4G\nLTE-Advanced\nZigBee\nCommunications\nsatellite\nOptical\ncommunications\nsatellite"
+    },
+    {
+      "id": "data/Wireless Communication Networks and Systems.pdf:43:0",
+      "source": "data/Wireless Communication Networks and Systems.pdf",
+      "page": 43,
+      "bookTitle": "Wireless Communication Networks and Systems",
+      "authors": "Cory Beard & William Stallings",
+      "domain": "Wireless",
+      "topic": "core_reference",
+      "text": "2.4 / Transmission Media  43\nthan the ­error-​­free capacity, then it is theoretically possible to use a suitable signal \ncode to achieve ­error-​­free transmission through the channel. Shannon’s theorem \nunfortunately does not suggest a means for finding such codes, but it does provide \na yardstick by which the performance of practical communication schemes may be \nmeasured.\nSeveral other observations concerning the preceding equation may be instruc-\ntive. For a given level of noise, it would appear that the data rate could be increased \nby increasing either signal strength or bandwidth. However, as the signal strength \nincreases, so do the effects of nonlinearities in the system, leading to an increase \nin intermodulation noise. Note also that, because noise is assumed to be white, the"
+    },
+    {
+      "id": "data/Wireless Communication Networks and Systems.pdf:53:0",
+      "source": "data/Wireless Communication Networks and Systems.pdf",
+      "page": 53,
+      "bookTitle": "Wireless Communication Networks and Systems",
+      "authors": "Cory Beard & William Stallings",
+      "domain": "Wireless",
+      "topic": "core_reference",
+      "text": "2.7 / KEY TERMS, REVIEW QUESTIONS, AND PROBLEMS  53\nAt the receiver, the interleaved data are demultiplexed and routed to the \nappropriate destination buffer. For each input source mi(t), there is an identical out-\nput source that will receive the input data at the same rate at which it was generated.\nSynchronous TDM is called synchronous not because synchronous transmis-\nsion is used but because the time slots are preassigned to sources and fixed. The time \nslots for each source are transmitted whether or not the source has data to send. This \nis, of course, also the case with FDM. In both cases, capacity is wasted to achieve \nsimplicity of implementation. Even when fixed assignment is used, however, it is \npossible for a synchronous TDM device to handle sources of different data rates."
+    },
+    {
+      "id": "data/Wireless Communication Networks and Systems.pdf:10:0",
+      "source": "data/Wireless Communication Networks and Systems.pdf",
+      "page": 10,
+      "bookTitle": "Wireless Communication Networks and Systems",
+      "authors": "Cory Beard & William Stallings",
+      "domain": "Wireless",
+      "topic": "core_reference",
+      "text": "10  preface\nThe book includes an extensive online glossary, a list of frequently used acronyms, and \na bibliography. Each chapter includes problems and suggestions for further reading. Each \nchapter also includes, for review, a list of key words and a number of review questions.\nIntended Audiences \nThis book is designed to be useful to a wide audience of readers and students interested in \nwireless communication networks and systems. Its development concentrated on providing \nflexibility for the following.\n• Variety of disciplines: The book provides background material and depth so those \nfrom several disciplines can benefit.\n• Those with computer science and information technology backgrounds are provided \nwith accessible and sufficient background on signals and systems. In addition to"
+    },
+    {
+      "id": "data/Cable and Wireless Networks_ Theory and Practice.pdf:26:2",
+      "source": "data/Cable and Wireless Networks_ Theory and Practice.pdf",
+      "page": 26,
+      "bookTitle": "Cable and Wireless Networks: Theory and Practice",
+      "authors": "F. L. Lewis & E. Kranakis",
+      "domain": "Wireless",
+      "topic": "core_reference",
+      "text": "is referred to as broadcast. Very often broadcast communications are established in a single direc-\ntion (i.e., there is no feedback from the receiver into the transmitter). Finally, when the destination \nof the data is more than a single station, but less than all network stations, the communication is \nreferred to as multicast.\n1.1.7 SWITCHING MODES\n1.1.7.1 Circuit Switching\nCircuit switching establishes a permanent physical path between the source and the destination. This \nswitching mode is used in classic telephone networks. Only after startup, is allowed a synchronous \n(c)\nNode A\nNode C\nNode B\nNode F\nNode D\nNode A\nNode B\nStation 1\nStation 1\nStation 2\nStation 2\nStation 3\nTransmission\nmedium\nTransmission\nmedium\n(a)\n(b)\nTransmission\nmedium 1\nTransmission\nmedium 2\nTransmission\nmedium N"
+    },
+    {
+      "id": "data/Cable and Wireless Networks_ Theory and Practice.pdf:22:2",
+      "source": "data/Cable and Wireless Networks_ Theory and Practice.pdf",
+      "page": 22,
+      "bookTitle": "Cable and Wireless Networks: Theory and Practice",
+      "authors": "F. L. Lewis & E. Kranakis",
+      "domain": "Wireless",
+      "topic": "core_reference",
+      "text": "Contrarily, the amplification process of analog signals results in the amplification of sig-\nnals, noise, and interferences, keeping the SNR relationship unchanged.†\n• The digital components are normally less expensive than the analog ones.\n• Digital signals facilitate cryptography and multiplexing.\n• Digital signals can be used to transport different sources of information (voice, data, mul-\ntimedia, etc.) in a transparent manner.\n* With logic states 0 or 1.\n† In fact, the amplification process results even in a degradation of the SNR, as it adds the amplifier’s internal noise to the \nsignal at its input. This subject is detailed in Chapter 3.\nInformation\nsource\nSource\nencoder\nData\nReceived\ninformation\nSource\ndecoder\nData\nReceiver\nEmitter\nTransmitted\nsignal\nTransmission\nmedium\nReceived"
+    },
+    {
+      "id": "data/Cable and Wireless Networks_ Theory and Practice.pdf:24:4",
+      "source": "data/Cable and Wireless Networks_ Theory and Practice.pdf",
+      "page": 24,
+      "bookTitle": "Cable and Wireless Networks: Theory and Practice",
+      "authors": "F. L. Lewis & E. Kranakis",
+      "domain": "Wireless",
+      "topic": "core_reference",
+      "text": "Normally, asynchronous communications do not accommodate high-speed data rates. They are \ntypically used for random (not continuous) exchange of data (at low rate).\nOn the other hand, synchronous communications consider a receiver that is bit synchronized \nwith the transmitter. This bit synchronization can be achieved using one of the following methods:\n• By sending a clock signal multiplexed with the data or using a parallel dedicated circuit\n• When the transmitted signal presents a high zero crossing rate, such that the receiver can \nextract the start and end of bit instants from the received signal\nSynchronous communications are normally employed in high-speed lines, and for the transmission \nof large blocks of data. An example of a synchronous communication system is the synchronous"
+    },
+    {
+      "id": "data/Cable and Wireless Networks_ Theory and Practice.pdf:40:2",
+      "source": "data/Cable and Wireless Networks_ Theory and Practice.pdf",
+      "page": 40,
+      "bookTitle": "Cable and Wireless Networks: Theory and Practice",
+      "authors": "F. L. Lewis & E. Kranakis",
+      "domain": "Wireless",
+      "topic": "core_reference",
+      "text": "through a communication system. Moreover, media can be text, visual, or sounds. In addition, traf-\nfic can be RT, or NRT, discrete, or continuous. In the case of RT, and continuous traffic, this can be \ndelay tolerant, or delay intolerant.\nREVIEW QUESTIONS\n \n1. What are the advantages of using digital communications relating to analog communica-\ntions? What are the disadvantages?\n \n2. What are the reasons that may imply the use of a modem?\n \n3. What is the difference between simplex, half-duplex, and full-duplex communication?\n \n4. What is the physical topology used to implement a logical bus? In such a case, what is the \ncentral node?\n \n5. What is the difference between unicast, multicast, and broadcast communication?\n \n6. What is the difference between an analog and a digital signal?"
+    },
+    {
+      "id": "data/Cable and Wireless Networks_ Theory and Practice.pdf:28:3",
+      "source": "data/Cable and Wireless Networks_ Theory and Practice.pdf",
+      "page": 28,
+      "bookTitle": "Cable and Wireless Networks: Theory and Practice",
+      "authors": "F. L. Lewis & E. Kranakis",
+      "domain": "Wireless",
+      "topic": "core_reference",
+      "text": "width to certain services, relating to other (e.g., multimedia vs. voice). On the other hand, ATM and \nIP version 6 (IPv6) have mechanisms to improve the QoS.\n1.1.8 CONNECTION MODES\nDepending on the end-to-end service provided, the connection modes through networks can be of \ntwo types: connectionless and connection oriented. These modes are used in any of the layers of a \nnetwork architecture, such as in the Open System Interconnection reference model, or in the trans-\nmission control protocol/IP (TCP/IP) stack.\n1.1.8.1 Connection-Oriented Service\nIn order to provide a connection-oriented service, there is a need to previously establish a connec-\ntion before data is exchanged, and to terminate it after data exchange. The connection is established \nNode A\nTime period\nPacket duration N"
+    },
+    {
+      "id": "data/Wireless Networking_ Understanding Internetworking Challenges.pdf:23:0",
+      "source": "data/Wireless Networking_ Understanding Internetworking Challenges.pdf",
+      "page": 23,
+      "bookTitle": "Wireless Networking: Understanding Internetworking Challenges",
+      "authors": "Jack L. Burbank et al.",
+      "domain": "Wireless",
+      "topic": "core_reference",
+      "text": "xxii    List of Acronyms\nDAB\nDigital Audio Broadcast\nBroadcast Standards\nDAC\nDigital-to-analog converter\nElectronics\n  or Device Access Code\nNetworking/WPAN/\nBluetooth\nD-AMPS\nDigital Advanced Mobile Phone \nService\nCellular/2G\nDARP\nDownlink advanced receiver \nperformance\nCellular/2G/GSM\nDB\nDummy burst\nCellular/2G/GSM\nD-BPSK\nDifferential binary phase shift \nkeying\nCommunications/Modulation\nDC\nDirect current\nGeneral\nDCCH\nDedicated control channel\nCellular/3GPP\nDCF\nDistributed coordination function\nNetworking/WLAN/IEEE \n802.11\nDCH\nDedicated channel\nCellular/3G/UMTS\nDCI\nDownlink control information\nCellular/4G/LTE\nDCS\nDigital Cellular Service\nCellular\nDECT\nDigital Enhanced Cordless \nTelecommunications\nCommunications\nDeNB\nDonor evolved Node B\nCellular/4G/LTE\nDES\nData Encryption Standard\nSecurity"
+    },
+    {
+      "id": "data/Wireless Networking_ Understanding Internetworking Challenges.pdf:18:0",
+      "source": "data/Wireless Networking_ Understanding Internetworking Challenges.pdf",
+      "page": 18,
+      "bookTitle": "Wireless Networking: Understanding Internetworking Challenges",
+      "authors": "Jack L. Burbank et al.",
+      "domain": "Wireless",
+      "topic": "core_reference",
+      "text": "List of Acronyms\nxvii\nAcronym\nDefinition\nContext\n1G\nFirst generation\nCellular\n1xRTT\nOne times radio transmission \ntechnology\nCellular/3G/CDMA2000\n2G\nSecond generation\nCellular\n3G\nThird generation\nCellular\n3GPP\nThird Generation Partnership \nProject\nStandards Bodies\n3GPP2\nThird Generation Partnership \nProject 2\nStandards Bodies\n4G\nFourth generation\nCellular\nA2DP\nAdvanced Audio Distribution \nProfile\nNetworking/WPAN/\nBluetooth\nAAA\nAuthentication , authorization, and \naccounting\nCellular\nAAS\nAdvanced antenna system\nNetworking/WMAN/IEEE \n802.16\nAB\nAccess burst\nCellular/2G/GSM\nABM\nAsynchronous Balanced Mode\nCellular/2G/GSM\nABS\nAlmost-black subframe\nCellular/4G/LTE\nAC\nAccess category\nNetworking/WLAN/IEEE \n802.11\nACK\nAcknowledgement\nNetworking\nACL\nAsynchronous Connection \nOriented\nNetworking/WPAN/"
+    },
+    {
+      "id": "data/Wireless Networking_ Understanding Internetworking Challenges.pdf:28:1",
+      "source": "data/Wireless Networking_ Understanding Internetworking Challenges.pdf",
+      "page": 28,
+      "bookTitle": "Wireless Networking: Understanding Internetworking Challenges",
+      "authors": "Jack L. Burbank et al.",
+      "domain": "Wireless",
+      "topic": "core_reference",
+      "text": "HDLC\nHigh-Level Data Link Control\nNetworking/Data Link \nProtocols\nHDMI\nHigh-definition multimedia \ninterface\nGeneral\nHDP\nHealth Device Profile\nNetworking/WPAN/\nBluetooth\nHEC\nHeader error check\nNetworking\nHeNB\nHome evolved Node B\nCellular/4G/LTE\nHFP\nHands-Free Profile\nNetworking/WPAN/\nBluetooth\nHID\nHuman Interface Device\nNetworking/WPAN/\nBluetooth\nHII\nHigh interference indicator\nCellular/4G/LTE\nHIPERLAN\nHigh performance radio local area \nnetwork\nNetworking/WLAN\nHIPERMAN\nHigh Performance Metropolitan \nArea Network\nNetworking/WMAN\nHL\nHybrid location\nCellular/2G/GSM\nHLR\nHome location register\nCellular\nHNB\nHome Node B\nCellular/3G/UMTS\nHoA\nHome address\nNetworking/Mobility/MIP\nHR\nHigh rate\nNetworking/WLAN/IEEE \n802.11\nHRPD\nHigh-rate packet data\nCellular/3G/CDMA2000\nHS\nHigh Speed\nNetworking/WPAN/"
+    },
+    {
+      "id": "data/Wireless Networking_ Understanding Internetworking Challenges.pdf:5:2",
+      "source": "data/Wireless Networking_ Understanding Internetworking Challenges.pdf",
+      "page": 5,
+      "bookTitle": "Wireless Networking: Understanding Internetworking Challenges",
+      "authors": "Jack L. Burbank et al.",
+      "domain": "Wireless",
+      "topic": "core_reference",
+      "text": "suitable for your situation. You should consult with a professional where appropriate. Neither the \npublisher nor author shall be liable for any loss of profit or any other commercial damages, including \nbut not limited to special, incidental, consequential, or other damages.\nFor general information on our other products and services or for technical support, please contact our \nCustomer Care Department within the United States at (800) 762-2974, outside the United States at \n(317) 572-3993 or fax (317) 572-4002.\nWiley also publishes its books in a variety of electronic formats. Some content that appears in print \nmay not be available in electronic formats. For more information about Wiley products, visit our web \nsite at www.wiley.com.\nLibrary of Congress Cataloging-in-Publication Data:"
+    },
+    {
+      "id": "data/Wireless Networking_ Understanding Internetworking Challenges.pdf:5:1",
+      "source": "data/Wireless Networking_ Understanding Internetworking Challenges.pdf",
+      "page": 5,
+      "bookTitle": "Wireless Networking: Understanding Internetworking Challenges",
+      "authors": "Jack L. Burbank et al.",
+      "domain": "Wireless",
+      "topic": "core_reference",
+      "text": "fax (978) 750-4470, or on the web at www.copyright.com. Requests to the Publisher for permission \nshould be addressed to the Permissions Department, John Wiley & Sons, Inc., 111 River Street, \nHoboken, NJ 07030, (201) 748-6011, fax (201) 748-6008, or online at http://www.wiley.com/go/\npermissions.\nLimit of Liability/Disclaimer of Warranty: While the publisher and author have used their best efforts \nin preparing this book, they make no representations or warranties with respect to the accuracy or \ncompleteness of the contents of this book and specifically disclaim any implied warranties of \nmerchantability or fitness for a particular purpose. No warranty may be created or extended by sales \nrepresentatives or written sales materials. The advice and strategies contained herein may not be"
+    },
+    {
+      "id": "data/Fundamentals of Information Systems Security.pdf:4:0",
+      "source": "data/Fundamentals of Information Systems Security.pdf",
+      "page": 4,
+      "bookTitle": "Fundamentals of Information Systems Security",
+      "authors": "David Kim & Michael G. Solomon",
+      "domain": "Cybersecurity",
+      "topic": "core_reference",
+      "text": "Contents\nPreface    xviii\nAcknowledgments    xix\nNew to This Edition    xxi\nThe Authors    xxii\nPART I \nThe Need for Information Security    1\nCHAPTER 1 \nInformation Systems Security    2\nInformation Systems Security    3\nRisks, Threats, and Vulnerabilities    9\nWhat Is Information Systems Security?    10\nCompliance Laws and Regulations Drive the Need for Information Systems \nSecurity    10\nTenets of Information Systems Security    13\nConfidentiality    14\nIntegrity    16\nAvailability    16\nThe Seven Domains of a Typical IT Infrastructure    18\nUser Domain    18\nWorkstation Domain    21\nLAN Domain    23\nLAN-to-WAN Domain    25\nWAN Domain    28\nRemote Access Domain    32\nSystem/Application Domain    36\nWeakest Link in the Security of an IT Infrastructure    39\nEthics and the Internet    39"
+    },
+    {
+      "id": "data/Fundamentals of Information Systems Security.pdf:1:2",
+      "source": "data/Fundamentals of Information Systems Security.pdf",
+      "page": 1,
+      "bookTitle": "Fundamentals of Information Systems Security",
+      "authors": "David Kim & Michael G. Solomon",
+      "domain": "Cybersecurity",
+      "topic": "core_reference",
+      "text": "reference shall not be used for advertising or ­product endorsement purposes. All trademarks displayed are the trademarks of the \nparties noted herein. Fundamentals of Information Systems Security, Fourth Edition is an independent publication and has not been \nauthorized, sponsored, or otherwise approved by the owners of the trademarks or service marks referenced in this product.\nThere may be images in this book that feature models; these models do not necessarily endorse, represent, or participate in the activi­\nties represented in the images. Any screenshots in this product are for educational and ­instructive purposes only. Any individuals and \nscenarios featured in the case studies throughout this product may be real or fictitious but are used for instructional purposes only.\n24458-8"
+    },
+    {
+      "id": "data/Fundamentals of Information Systems Security.pdf:9:0",
+      "source": "data/Fundamentals of Information Systems Security.pdf",
+      "page": 9,
+      "bookTitle": "Fundamentals of Information Systems Security",
+      "authors": "David Kim & Michael G. Solomon",
+      "domain": "Cybersecurity",
+      "topic": "core_reference",
+      "text": "Types of Ciphers    228\nTransposition Ciphers    228\nSubstitution Ciphers    228\nProduct and Exponentiation Ciphers    230\nSymmetric and Asymmetric Key Cryptography    231\nSymmetric Key Ciphers    231\nAsymmetric Key Ciphers    232\nCryptanalysis and Public Versus Private Keys    233\nKeys, Keyspace, and Key Management    236\nCryptographic Keys and Keyspace    236\nKey Management    237\nKey Distribution    238\nKey Distribution Centers    239\nDigital Signatures and Hash Functions    239\nHash Functions    239\nDigital Signatures    240\nCryptographic Applications and Uses in Information System Security    241\nOther Cryptographic Tools and Resources    242\nSymmetric Key Standards    242\nAsymmetric Key Solutions    245\nHash Function and Integrity    247\nDigital Signatures and Nonrepudiation    249"
+    },
+    {
+      "id": "data/Fundamentals of Information Systems Security.pdf:8:1",
+      "source": "data/Fundamentals of Information Systems Security.pdf",
+      "page": 8,
+      "bookTitle": "Fundamentals of Information Systems Security",
+      "authors": "David Kim & Michael G. Solomon",
+      "domain": "Cybersecurity",
+      "topic": "core_reference",
+      "text": "Threats to Access Controls    200\nEffects of Access Control Violations    201\nCredential and Permissions Management    202\nCentralized and Decentralized Access Control    202\nTypes of AAA Servers    203\nDecentralized Access Control    205\nPrivacy    206\nCHAPTER SUMMARY    211\nKEY CONCEPTS AND TERMS    211\nCHAPTER 6 ASSESSMENT    212\nCHAPTER 7 \nCryptography    214\nWhat Is Cryptography?    215\nBasic Cryptographic Principles    216\nA Brief History of Cryptography    217\nCryptography’s Role in Information Security    219\nBusiness and Security Requirements for Cryptography    222\nInternal Security    222\nSecurity in Business Relationships    223\nSecurity Measures That Benefit Everyone    223\nCryptographic Principles, Concepts, and Terminology    224\nCryptographic Functions and Ciphers    224"
+    },
+    {
+      "id": "data/Fundamentals of Information Systems Security.pdf:13:0",
+      "source": "data/Fundamentals of Information Systems Security.pdf",
+      "page": 13,
+      "bookTitle": "Fundamentals of Information Systems Security",
+      "authors": "David Kim & Michael G. Solomon",
+      "domain": "Cybersecurity",
+      "topic": "core_reference",
+      "text": "Identification    381\nNotification    381\nResponse    382\nRecovery    383\nFollow-Up    383\nDocumentation and Reporting    383\nRecovery from a Disaster    383\nActivating the Disaster Recovery Plan    384\nOperating in a Reduced/Modified Environment    384\nRestoring Damaged Systems    385\nDisaster Recovery Issues    385\nRecovery Alternatives    386\nInterim or Alternate Processing Strategies    386\nCHAPTER SUMMARY    389\nKEY CONCEPTS AND TERMS    389\nCHAPTER 11 ASSESSMENT    390\nCHAPTER 12 \nDigital Forensics    391\nIntroduction to Digital Forensics    392\nUnderstanding Digital Forensics    393\nKnowledge That Is Needed for Forensic Analysis    394\nOverview of Computer Crime    395\nTypes of Computer Crime    396\nThe Impact of Computer Crime on Forensics    396\nForensic Methods and Labs    398"
+    },
+    {
+      "id": "data/Principal of Information Systems Security.pdf:6:0",
+      "source": "data/Principal of Information Systems Security.pdf",
+      "page": 6,
+      "bookTitle": "Principles of Information Systems Security",
+      "authors": "Gurpreet Dhillon",
+      "domain": "Cybersecurity",
+      "topic": "core_reference",
+      "text": "Guide to Firewalls and VPNs3rd Edition \nGUIDE TO FIREWALLS AND VPNS, 3RD EDITION explores firewalls and how they are \nmost effective when backed by security planning; well-designed security policies; and \nintegrated support from anti-virus software, intrusion detection systems, and related tools. \nThis in-depth guide focuses on the managerial and technical aspects of security. Coverage \nincludes packet filtering, authentication, proxy servers, encryption, bastion hosts, virtual \nprivate networks (VPNs), log file maintenance, and intrusion detection systems. Enhanced \ncontent addresses network security and VPNs, and information on relevant National \nInstitute of Standards and Technology guidelines used by businesses and information \ntechnology professionals today. \n• \nMichael E. Whitman"
+    },
+    {
+      "id": "data/Principal of Information Systems Security.pdf:7:0",
+      "source": "data/Principal of Information Systems Security.pdf",
+      "page": 7,
+      "bookTitle": "Principles of Information Systems Security",
+      "authors": "Gurpreet Dhillon",
+      "domain": "Cybersecurity",
+      "topic": "core_reference",
+      "text": "Roadmap to Information Security: For IT and Infosec Managers1st \nEdition \nROADMAP TO INFORMATION SECURITY: FOR IT AND INFOSEC MANAGERS is written \nfor a wide variety of audiences looking to step up to emerging security challenges, ranging \nfrom students to experienced professionals. This book is designed to guide the information \ntechnology manager in dealing with the challenges associated with the security aspects of \ntheir role, providing concise guidance on assessing and improving an organization's \nsecurity. The content helps IT managers to handle an assignment to an information security \nrole in ways that conform to expectations and requirements, while supporting the goals of \nthe manager in building and maintaining a solid information security program. \n• \nMichael E. Whitman \n•"
+    },
+    {
+      "id": "data/Principal of Information Systems Security.pdf:2:0",
+      "source": "data/Principal of Information Systems Security.pdf",
+      "page": 2,
+      "bookTitle": "Principles of Information Systems Security",
+      "authors": "Gurpreet Dhillon",
+      "domain": "Cybersecurity",
+      "topic": "core_reference",
+      "text": "Management of Information Security5th Edition \nGive your students a managerially focused overview of information security and how to \neffectively administer it with Whitman and Mattord’s MANAGEMENT OF INFORMATION \nSECURITY, 5th Edition. With the help of this comprehensive resource, future information \nsecurity management practitioners complete your course with a blend of skills and \nexperiences to develop and manage the more secure computing environments that today's \norganizations need. This edition offers a tightened focus on key executive and managerial \naspects of information security while retaining the foundational instruction to reinforce key IT \nconcepts. Updated content reflects the latest developments in the field, such as NIST, ISO, \nand security governance. \n•"
+    },
+    {
+      "id": "data/Principal of Information Systems Security.pdf:3:0",
+      "source": "data/Principal of Information Systems Security.pdf",
+      "page": 3,
+      "bookTitle": "Principles of Information Systems Security",
+      "authors": "Gurpreet Dhillon",
+      "domain": "Cybersecurity",
+      "topic": "core_reference",
+      "text": "Hands-On Information Security Lab Manual4th Edition \nHANDS-ON INFORMATION SECURITY LAB MANUAL, Fourth Edition, helps users hone \nessential information security skills by applying their knowledge to detailed, realistic \nexercises using Microsoft® Windows® 2000, Windows XP, Windows 7, and Linux. This \nwide-ranging, non-certification-based lab manual includes coverage of scanning, OS \nvulnerability analysis and resolution, firewalls, security maintenance, forensics, and more. \nThe Fourth Edition includes new introductory labs focused on virtualization techniques and \nimages, giving users valuable experience with some of the most important trends and \npractices in information security and networking today. An ideal resource for introductory,"
+    },
+    {
+      "id": "data/Principal of Information Systems Security.pdf:1:0",
+      "source": "data/Principal of Information Systems Security.pdf",
+      "page": 1,
+      "bookTitle": "Principles of Information Systems Security",
+      "authors": "Gurpreet Dhillon",
+      "domain": "Cybersecurity",
+      "topic": "core_reference",
+      "text": "Thank you for requesting a copy of one of our textbooks. If you are a faculty member at \na college or university, you can contact your Cengage representative for an evaluation \ncopy of one of our books. Feel free to browse the many excellent books available at \nwww.cengage.com. \nRegards, Dr. Mike Whitman & Dr. Herb Mattord \n \n \nPrinciples of Information Security6th Edition \nTaking a managerial approach, PRINCIPLES OF INFORMATION SECURITY emphasizes \nall aspects of information security -- not just the technical control perspective -- to provide a \nbroad overview of the entire field. Students review terms used in the field, a history of the \ndiscipline, and a summary of how to manage an information security program. Current and"
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:281:3",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 281,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "tcp_handshake",
+      "text": "value in the acknowledgment field is equal to the initial sequence number in the \nSYNACK (the cookie value in this case) plus one (see Figure 3.39). The server \ncan then run the same hash function using the source and destination IP address \nand port numbers in the SYNACK (which are the same as in the original SYN) \nand the secret number. If the result of the function plus one is the same as the \nacknowledgment (cookie) value in the client’s SYNACK, the server concludes that \nthe ACK corresponds to an earlier SYN segment and is hence valid. The server \nthen creates a fully open connection along with a socket.\n• \n On the other hand, if the client does not return an ACK segment, then the origi-\nnal SYN has done no harm at the server, since the server hasn’t yet allocated"
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:276:3",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 276,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "tcp_handshake",
+      "text": "step of the three-way handshake makes TCP vulnerable to a denial-of-service \nattack known as SYN flooding.) This connection-granted segment also contains \nno application-layer data. However, it does contain three important pieces of \ninformation in the segment header. First, the SYN bit is set to 1. Second, the \nacknowledgment field of the TCP segment header is set to client_isn+1. \nFinally, the server chooses its own initial sequence number (server_isn) and \nputs this value in the sequence number field of the TCP segment header. This \nconnection-granted segment is saying, in effect, “I received your SYN packet to \nstart a connection with your initial sequence number, client_isn. I agree to \nestablish this connection. My own initial sequence number is server_isn.”"
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:281:2",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 281,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "tcp_handshake",
+      "text": "TCP sequence number that is a complicated function (hash function) of source \nand destination IP addresses and port numbers of the SYN segment, as well as \na secret number only known to the server. This carefully crafted initial sequence \nnumber is the so-called “cookie.” The server then sends the client a SYNACK \npacket with this special initial sequence number. Importantly, the server does not \nremember the cookie or any other state information corresponding to the SYN.\n• \n A legitimate client will return an ACK segment. When the server receives this \nACK, it must verify that the ACK corresponds to some SYN sent earlier. But how \nis this done if the server maintains no memory about SYN segments? As you may \nhave guessed, it is done with the cookie. Recall that for a legitimate ACK, the"
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:281:0",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 281,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "tcp_handshake",
+      "text": "254 CHAPTER 3 • TRANSPORT LAYER\nTHE SYN FLOOD ATTACK\nWe’ve seen in our discussion of TCP’s three-way handshake that a server allocates \nand initializes connection variables and buffers in response to a received SYN. The \nserver then sends a SYNACK in response, and awaits an ACK segment from the cli-\nent. If the client does not send an ACK to complete the third step of this 3-way hand-\nshake, eventually (often after a minute or more) the server will terminate the half-open \nconnection and reclaim the allocated resources.\nThis TCP connection management protocol sets the stage for a classic Denial of \nService (DoS) attack known as the SYN flood attack. In this attack, the attacker(s) send \na large number of TCP SYN segments, without completing the third handshake step. With"
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:320:2",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 320,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "tcp_handshake",
+      "text": "mous file over this connection. Host A can send its application data into its \nTCP socket at a rate as high as 120 Mbps but Host B can read out of its TCP \nreceive buffer at a maximum rate of 50 Mbps. Describe the effect of TCP \nflow control.\n P29. SYN cookies were discussed in Section 3.5.6.\na. Why is it necessary for the server to use a special initial sequence number \nin the SYNACK?\nb. Suppose an attacker knows that a target host uses SYN cookies. Can the \nattacker create half-open or fully open connections by simply sending an \nACK packet to the target? Why or why not?\nc. Suppose an attacker collects a large amount of initial sequence numbers sent \nby the server. Can the attacker cause the server to create many fully open"
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:276:2",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 276,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "tcp_handshake",
+      "text": "number in the sequence number field of the initial TCP SYN segment. This seg-\nment is encapsulated within an IP datagram and sent to the server. There has been \nconsiderable interest in properly randomizing the choice of the client_isn in \norder to avoid certain security attacks [CERT 2001–09; RFC 4987].\n• Step 2. Once the IP datagram containing the TCP SYN segment arrives at the \nserver host (assuming it does arrive!), the server extracts the TCP SYN segment \nfrom the datagram, allocates the TCP buffers and variables to the connection, \nand sends a connection-granted segment to the client TCP. (We’ll see in Chapter \n8 that the allocation of these buffers and variables before completing the third \nstep of the three-way handshake makes TCP vulnerable to a denial-of-service"
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:294:2",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 294,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "tcp_congestion",
+      "text": "duplicate ACKs are detected, in which case TCP performs a fast retransmit (see Sec-\ntion 3.5.4) and enters the fast recovery state, as discussed below. TCP’s behavior in \nslow start is summarized in the FSM description of TCP congestion control in Figure \n3.51. The slow-start algorithm traces it roots to [Jacobson 1988]; an approach similar \nto slow start was also proposed independently in [Jain 1986].\nCongestion Avoidance\nOn entry to the congestion-avoidance state, the value of cwnd is approximately half \nits value when congestion was last encountered—congestion could be just around \nthe corner! Thus, rather than doubling the value of cwnd every RTT, TCP adopts a \nmore conservative approach and increases the value of cwnd by just a single MSS"
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:323:3",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 323,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "tcp_congestion",
+      "text": "control? TCP congestion control? Or something else? Elaborate.\n P44. Consider sending a large file from a host to another over a TCP connection \nthat has no loss.\na. Suppose TCP uses AIMD for its congestion control without slow start. \nAssuming cwnd increases by 1 MSS every time a batch of ACKs is \nreceived and assuming approximately constant round-trip times, how long \ndoes it take for cwnd increase from 6 MSS to 12 MSS (assuming no loss \nevents)?\nb. What is the average throughput (in terms of MSS and RTT) for this con-\nnection up through time = 6 RTT?"
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:297:2",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 297,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "tcp_congestion",
+      "text": "Although it is important to distinguish between TCP error control/retransmission and \nTCP congestion control, it’s also important to appreciate how these two aspects of \nTCP are inextricably linked.\nTCP Congestion Control: Retrospective\nHaving delved into the details of slow start, congestion avoidance, and fast recovery, \nit’s worthwhile to now step back and view the forest from the trees. Ignoring the \n0\n1\n0\n2\n3\n4\n5\n6\n7\n8\nTransmission round\nTCP Tahoe\nssthresh\nssthresh\nCongestion window\n(in segments)\n9\n10 11 12 13 14 15\n2\n4\n6\n8\n10\n12\n14\n16\nTCP Reno\nFigure 3.52 ♦ Evolution of TCP’s congestion window (Tahoe and Reno)"
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:298:0",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 298,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "tcp_congestion",
+      "text": "3.7 • TCP CONGESTION CONTROL 271\ninitial slow-start period when a connection begins and assuming that losses are indi-\ncated by triple duplicate ACKs rather than timeouts, TCP’s congestion control con-\nsists of linear (additive) increase in cwnd of 1 MSS per RTT and then a halving \n(multiplicative decrease) of cwnd on a triple duplicate-ACK event. For this reason, \nTCP congestion control is often referred to as an additive-increase, multiplicative-\ndecrease (AIMD) form of congestion control. AIMD congestion control gives rise \nto the “saw tooth” behavior shown in Figure 3.53, which also nicely illustrates our \nearlier intuition of TCP “probing” for bandwidth—TCP linearly increases its conges-\ntion window size (and hence its transmission rate) until a triple duplicate-ACK event"
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:293:0",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 293,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "tcp_congestion",
+      "text": "266 CHAPTER 3 • TRANSPORT LAYER\nin [Jacobson 1988] and is standardized in [RFC 5681]. The algorithm has three major \ncomponents: (1) slow start, (2) congestion avoidance, and (3) fast recovery. Slow start \nand congestion avoidance are mandatory components of TCP, differing in how they \nincrease the size of cwnd in response to received ACKs. We’ll see shortly that slow \nstart increases the size of cwnd more rapidly (despite its name!) than congestion avoid-\nance. Fast recovery is recommended, but not required, for TCP senders.\nSlow Start\nWhen a TCP connection begins, the value of cwnd is typically initialized to a small \nvalue of 1 MSS [RFC 3390], resulting in an initial sending rate of roughly MSS/\nRTT. For example, if MSS = 500 bytes and RTT = 200 msec, the resulting initial"
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:294:0",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 294,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "tcp_congestion",
+      "text": "3.7 • TCP CONGESTION CONTROL 267\nand waits for an acknowledgment. When this acknowledgment arrives, the TCP \nsender increases the congestion window by one MSS and sends out two maximum-\nsized segments. These segments are then acknowledged, with the sender increasing \nthe congestion window by 1 MSS for each of the acknowledged segments, giving a \ncongestion window of 4 MSS, and so on. This process results in a doubling of the \nsending rate every RTT. Thus, the TCP send rate starts slow but grows exponentially \nduring the slow start phase.\nBut when should this exponential growth end? Slow start provides several \nanswers to this question. First, if there is a loss event (i.e., congestion) indicated \nby a timeout, the TCP sender sets the value of cwnd to 1 and begins the slow start"
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:23:0",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 23,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "tcp_vs_udp",
+      "text": "TABLE OF CONTENTS xxiii\nChapter 3 Transport Layer \n181\n3.1 \nIntroduction and Transport-Layer Services \n182\n3.1.1 \nRelationship Between Transport and Network Layers \n182\n3.1.2 \nOverview of the Transport Layer in the Internet \n185\n3.2 \nMultiplexing and Demultiplexing \n187\n3.3 \nConnectionless Transport: UDP \n194\n3.3.1 \nUDP Segment Structure \n198\n3.3.2 \nUDP Checksum \n198\n3.4 \nPrinciples of Reliable Data Transfer \n200\n3.4.1 \nBuilding a Reliable Data Transfer Protocol \n202\n3.4.2 \nPipelined Reliable Data Transfer Protocols \n211\n3.4.3 \nGo-Back-N (GBN) \n215\n3.4.4 \nSelective Repeat (SR) \n220\n3.5 \nConnection-Oriented Transport: TCP \n227\n3.5.1 \nThe TCP Connection \n227\n3.5.2 \nTCP Segment Structure \n230\n3.5.3 \nRound-Trip Time Estimation and Timeout \n235\n3.5.4 \nReliable Data Transfer \n238\n3.5.5"
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:257:2",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 257,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "tcp_vs_udp",
+      "text": "UDP header), segments sent by Telnet and ssh may be only 21 bytes in length.\nFigure 3.29 shows the structure of the TCP segment. As with UDP, the header \nincludes source and destination port numbers, which are used for multiplexing/\ndemultiplexing data from/to upper-layer applications. Also, as with UDP, the header \nincludes a checksum field. A TCP segment header also contains the following fields:\n• The 32-bit sequence number field and the 32-bit acknowledgment number \nfield are used by the TCP sender and receiver in implementing a reliable data \ntransfer service, as discussed below.\n• The 16-bit receive window field is used for flow control. We will see shortly that \nit is used to indicate the number of bytes that a receiver is willing to accept."
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:485:2",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 485,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "tcp_vs_udp",
+      "text": "segment header. As discussed in Section 3.3, the receiver checks the checksum by \ntaking the 1s complement of the sum of the received data (including the checksum) \nand checking whether the result is all 0 bits. If any of the bits are 1, an error is indi-\ncated. RFC 1071 discusses the Internet checksum algorithm and its implementation \nin detail. In the TCP and UDP protocols, the Internet checksum is computed over all \nfields (header and data fields included). In IP, the checksum is computed over the IP \nheader (since the UDP or TCP segment has its own checksum). In other protocols, \nfor example, XTP [Strayer 1992], one checksum is computed over the header and \nanother checksum is computed over the entire packet."
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:222:0",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 222,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "tcp_vs_udp",
+      "text": "3.3 • CONNECTIONLESS TRANSPORT: UDP 195\nto do a little more than nothing! At the very least, the transport layer has to provide a \nmultiplexing/demultiplexing service in order to pass data between the network layer \nand the correct application-level process.\nUDP, defined in [RFC 768], does just about as little as a transport protocol can do. \nAside from the multiplexing/demultiplexing function and some light error checking, it \nadds nothing to IP. In fact, if the application developer chooses UDP instead of TCP, \nthen the application is almost directly talking with IP. UDP takes messages from the \napplication process, attaches source and destination port number fields for the multi-\nplexing/demultiplexing service, adds two other small fields, and passes the resulting"
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:216:1",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 216,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "tcp_vs_udp",
+      "text": "number in the segment and directs the segment to the corresponding socket. The \nsegment’s data then passes through the socket into the attached process. As we’ll \nsee, this is basically how UDP does it. However, we’ll also see that multiplexing/\ndemultiplexing in TCP is yet more subtle.\nConnectionless Multiplexing and Demultiplexing\nRecall from Section 2.7.1 that the Python program running in a host can create a \nUDP socket with the line\nclientSocket = socket(AF_INET, SOCK_DGRAM)\nWhen a UDP socket is created in this manner, the transport layer automatically \nassigns a port number to the socket. In particular, the transport layer assigns a port \nnumber in the range 1024 to 65535 that is currently not being used by any other UDP"
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:428:0",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 428,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "routing_ospf_bgp",
+      "text": "5.4 • ROUTING AMONG THE ISPS: BGP 401\npairs of routers exchange routing information over semi-permanent TCP connections \nusing port 179. Each such TCP connection, along with all the BGP messages sent \nover the connection, is called a BGP connection. Furthermore, a BGP connection \nthat spans two ASs is called an external BGP (eBGP) connection, and a BGP ses-\nsion between routers in the same AS is called an internal BGP (iBGP) connection. \nExamples of BGP connections for the network in Figure 5.8 are shown in Figure 5.9. \nThere is typically one eBGP connection for each link that directly connects gateway \nrouters in different ASs; thus, in Figure 5.9, there is an eBGP connection between \ngateway routers 1c and 2a and an eBGP connection between gateway routers 2c \nand 3a."
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:428:1",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 428,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "routing_ospf_bgp",
+      "text": "and 3a.\nThere are also iBGP connections between routers within each of the ASs. In \nparticular, Figure 5.9 displays a common configuration of one BGP connection for \neach pair of routers internal to an AS, creating a mesh of TCP connections within \neach AS. In Figure 5.9, the eBGP connections are shown with the long dashes; the \niBGP connections are shown with the short dashes. Note that iBGP connections do \nnot always correspond to physical links.\nIn order to propagate the reachability information, both iBGP and eBGP \nsessions are used. Consider again advertising the reachability information for \nprefix x to all routers in AS1 and AS2. In this process, gateway router 3a first \nsends an eBGP message “AS3 x” to gateway router 2c. Gateway router 2c then"
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:468:1",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 468,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "routing_ospf_bgp",
+      "text": "length? Justify your answer.\n P14. Consider the network shown below. Suppose AS3 and AS2 are running \nOSPF for their intra-AS routing protocol. Suppose AS1 and AS4 are running \nRIP for their intra-AS routing protocol. Suppose eBGP and iBGP are used \nfor the inter-AS routing protocol. Initially suppose there is no physical link \nbetween AS2 and AS4.\na. Router 3c learns about prefix x from which routing protocol: OSPF, RIP, \neBGP, or iBGP?\nb. Router 3a learns about x from which routing protocol?\nc. Router 1c learns about x from which routing protocol?\nd. Router 1d learns about x from which routing protocol?\nAS4\nAS3\nAS1\nAS2\nx\n4b\n4c\n4a\n3c\n3b\n3a\n1c\n1b\n1d\n1a\nI1\nI2\n2c\n2a\n2b"
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:425:3",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 425,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "routing_ospf_bgp",
+      "text": "chosen for carrying all traffic when multiple equal-cost paths exist).\n• Integrated support for unicast and multicast routing. Multicast OSPF (MOSPF) \n[RFC 1584] provides simple extensions to OSPF to provide for multicast routing. \nMOSPF uses the existing OSPF link database and adds a new type of link-state \nadvertisement to the existing OSPF link-state broadcast mechanism.\n• Support for hierarchy within a single AS. An OSPF autonomous system can \nbe configured hierarchically into areas. Each area runs its own OSPF link-state \nrouting algorithm, with each router in an area broadcasting its link state to all \nother routers in that area. Within each area, one or more area border routers are \nresponsible for routing packets outside the area. Lastly, exactly one OSPF area"
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:428:2",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 428,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "routing_ospf_bgp",
+      "text": "sends an eBGP message “AS3 x” to gateway router 2c. Gateway router 2c then \nsends the iBGP message “AS3 x” to all of the other routers in AS2, including \nto gateway router 2a. Gateway router 2a then sends the eBGP message “AS2 \nAS3 x” to gateway router 1c. Finally, gateway router 1c uses iBGP to send the \n2b\n2d\n2a\n2c\nAS2\n1b\n1d\n1a\n1c\nAS1\n3b\n3d\n3a\n3c\nAS3\nX\nFigure 5.8 ♦ Network with three autonomous systems. AS3 includes a \nsubnet with prefix x"
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:423:3",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 423,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "routing_ospf_bgp",
+      "text": "which was only recently became open [Savage 2015], after roughly 20 years as a \nCisco-proprietary protocol). The most recent version of OSPF, version 2, is defined \nin [RFC 2328], a public document.\nOSPF is a link-state protocol that uses flooding of link-state information \nand a Dijkstra’s least-cost path algorithm. With OSPF, each router constructs \na complete topological map (that is, a graph) of the entire autonomous system. \nEach router then locally runs Dijkstra’s shortest-path algorithm to determine a \nshortest-path tree to all subnets, with itself as the root node. Individual link costs \nare configured by the network administrator (see sidebar, Principles and Practice:"
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:158:0",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 158,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "dns_resolution",
+      "text": "2.4 • DNS—THE INTERNET’S DIRECTORY SERVICE 131\nRequesting host\ncse.nyu.edu\nLocal DNS server\nTLD DNS server\ndns.nyu.edu\nRoot DNS server\n1\n8\n5\n4\n2\n7\nAuthoritative DNS server\ndns.umass.edu\ngaia.cs.umass.edu\n6\n3\nFigure 2.20 ♦ Recursive queries in DNS\nalso cache the IP addresses of TLD servers, thereby allowing the local DNS server \nto bypass the root DNS servers in a query chain. In fact, because of caching, root \nservers are bypassed for all but a very small fraction of DNS queries.\n2.4.3 DNS Records and Messages\nThe DNS servers that together implement the DNS distributed database store \nresource records (RRs), including RRs that provide hostname-to-IP address map-\npings. Each DNS reply message carries one or more resource records. In this and"
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:157:1",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 157,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "dns_resolution",
+      "text": "for all hostnames ending with cs.umass.edu. The local DNS server dns.nyu \n.edu then sends the query to the authoritative DNS server, which returns the desired \nmapping to the local DNS server, which in turn returns the mapping to the requesting \nhost. In this case, a total of 10 DNS messages are sent!\nThe example shown in Figure 2.19 makes use of both recursive queries and \niterative queries. The query sent from cse.nyu.edu to dns.nyu.edu is a \nrecursive query, since the query asks dns.nyu.edu to obtain the mapping on its \nbehalf. However, the subsequent three queries are iterative since all of the replies \nare directly returned to dns.nyu.edu. In theory, any DNS query can be itera-\ntive or recursive. For example, Figure 2.20 shows a DNS query chain for which all"
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:156:1",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 156,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "dns_resolution",
+      "text": "namely, dns.umass.edu. Finally, the local DNS server resends the query mes-\nsage directly to dns.umass.edu, which responds with the IP address of gaia \n.cs.umass.edu. Note that in this example, in order to obtain the mapping for one \nhostname, eight DNS messages were sent: four query messages and four reply mes-\nsages! We’ll soon see how DNS caching reduces this query traffic.\nOur previous example assumed that the TLD server knows the authoritative DNS \nserver for the hostname. In general, this is not always true. Instead, the TLD server \nRequesting host\ncse.nyu.edu\nLocal DNS server\nTLD DNS server\ndns.nyu.edu\nRoot DNS server\n1\n8\n2\n7\n4\n5\n3\n6\nAuthoritative DNS server\ndns.umass.edu\ngaia.cs.umass.edu\nFigure 2.19 ♦ Interaction of the various DNS servers"
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:154:0",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 154,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "dns_resolution",
+      "text": "2.4 • DNS—THE INTERNET’S DIRECTORY SERVICE 127\nthe root servers, which returns IP addresses for TLD servers for the top-level domain \ncom. The client then contacts one of these TLD servers, which returns the IP address \nof an authoritative server for amazon.com. Finally, the client contacts one of the \nauthoritative servers for amazon.com, which returns the IP address for the host-\nname www.amazon.com. We’ll soon examine this DNS lookup process in more \ndetail. But let’s first take a closer look at these three classes of DNS servers:\n• Root DNS servers. There are more than 1000 root servers instances scattered all \nover the world, as shown in Figure 2.18. These root servers are copies of 13 dif-\nferent root servers, managed by 12 different organizations, and coordinated"
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:156:0",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 156,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "dns_resolution",
+      "text": "2.4 • DNS—THE INTERNET’S DIRECTORY SERVICE 129\n Figure 2.19, the host cse.nyu.edu first sends a DNS query message to its local \nDNS server, dns.nyu.edu. The query message contains the hostname to be trans-\nlated, namely, gaia.cs.umass.edu. The local DNS server forwards the query \nmessage to a root DNS server. The root DNS server takes note of the edu suffix and \nreturns to the local DNS server a list of IP addresses for TLD servers responsible \nfor edu. The local DNS server then resends the query message to one of these TLD \nservers. The TLD server takes note of the umass.edu suffix and responds with \nthe IP address of the authoritative DNS server for the University of Massachusetts, \nnamely, dns.umass.edu. Finally, the local DNS server resends the query mes-"
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:157:2",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 157,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "dns_resolution",
+      "text": "of the queries are recursive. In practice, the queries typically follow the pattern in \nFigure 2.19: The query from the requesting host to the local DNS server is recursive, \nand the remaining queries are iterative.\nDNS Caching\nOur discussion thus far has ignored DNS caching, a critically important feature \nof the DNS system. In truth, DNS extensively exploits DNS caching in order to \nimprove the delay performance and to reduce the number of DNS messages \nricocheting around the Internet. The idea behind DNS caching is very simple. In a \nquery chain, when a DNS server receives a DNS reply (containing, for example, a \nmapping from a hostname to an IP address), it can cache the mapping in its local \nmemory. For example, in Figure 2.19, each time the local DNS server dns.nyu.edu"
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:381:0",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 381,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "sdn_openflow",
+      "text": "354 CHAPTER 4 • THE NETWORK LAYER: DATA PLANE\nimplementation and use; current and earlier versions of the OpenFlow standard can \nbe found at [ONF 2020].\nEach entry in the match-plus-action forwarding table, known as a flow table in \nOpenFlow, includes:\n• A set of header field values to which an incoming packet will be matched. As in \nthe case of destination-based forwarding, hardware-based matching is most rap-\nidly performed in TCAM memory, with more than a million destination address \nentries being possible [Bosshart 2013]. A packet that matches no flow table entry \ncan be dropped or sent to the remote controller for more processing. In practice, \na flow table may be implemented by multiple flow tables for performance or cost"
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:439:0",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 439,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "sdn_openflow",
+      "text": "412 CHAPTER 5 • THE NETWORK LAYER: CONTROL PLANE\nsharply with the traditional approach to router-based forwarding that we studied \nin Sections 5.2–5.4, where forwarding of IP datagrams was based solely on a \ndatagram’s destination IP address. Recall from Figure 5.2 that packet forwarding \nrules are specified in a switch’s flow table; it is the job of the SDN control plane \nto compute, manage and install flow table entries in all of the network’s switches.\n• Separation of data plane and control plane. This separation is shown clearly \nin Figures 5.2 and 5.14. The data plane consists of the network’s switches— \nrelatively simple (but fast) devices that execute the “match plus action” rules in \ntheir flow tables. The control plane consists of servers and software that deter-"
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:331:0",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 331,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "sdn_openflow",
+      "text": "304 CHAPTER 4 • THE NETWORK LAYER: DATA PLANE\namong routers along an end-to-end path from the source host to the destination host. \nWe’ll cover routing algorithms, as well as routing protocols, such as OSPF and BGP, \nthat are in widespread use in today’s Internet. Traditionally, these control-plane rout-\ning protocols and data-plane forwarding functions have been implemented together, \nmonolithically, within a router. Software-defined networking (SDN) explicitly sepa-\nrates the data plane and control plane by implementing these control plane functions \nas a separate service, typically in a remote “controller.” We’ll also cover SDN con-\ntrollers in Chapter 5.\nThis distinction between data-plane and control-plane functions in the network"
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:384:1",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 384,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "sdn_openflow",
+      "text": "shown in Figure 4.29 except the IP Protocol field) may be re-written before the \npacket is forwarded to the chosen output port.\n4.4.3 OpenFlow Examples of Match-plus-action in Action\nHaving now considered both the match and action components of generalized \nforwarding, let’s put these ideas together in the context of the sample network \nshown in Figure 4.30. The network has 6 hosts (h1, h2, h3, h4, h5 and h6) and \nthree packet switches (s1, s2 and s3), each with four local interfaces (numbered \n1 through 4). We’ll consider a number of network-wide behaviors that we’d like \nto implement, and the flow table entries in s1, s2 and s3 needed to implement this \nbehavior.\n1\n4\ns3\ns3\ns1\ns2\n2\n3\n1\n2\n3\n4\nHost h6\n10.3.0.6\nOpenFlow controller\nHost h5\n10.3.0.5\nHost h1\n10.1.0.1\nHost h2\n10.1.0.2\nHost h3"
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:405:1",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 405,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "sdn_openflow",
+      "text": "fields.\nIn this chapter, we’ll study how those forwarding and flow tables are computed, \nmaintained and installed. In our introduction to the network layer in Section 4.1, we \nlearned that there are two possible approaches for doing so.\n• Per-router control. Figure 5.1 illustrates the case where a routing algorithm runs \nin each and every router; both a forwarding and a routing function are contained \nControl plane\nData plane\nRouting\nAlgorithm\nForwarding\nTable\nFigure 5.1 ♦ Per-router control: Individual routing algorithm components \ninteract in the control plane"
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:441:2",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 441,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "sdn_openflow",
+      "text": "is up and operational). These events provide the SDN controller with an up-to-\ndate view of the network’s state. This protocol constitutes the lowest layer of the \ncontroller architecture, as shown in Figure 5.15. The communication between \nthe controller and the controlled devices cross what has come to be known as the \ncontroller’s “southbound” interface. In Section 5.5.2, we’ll study OpenFlow—a \nspecific protocol that provides this communication functionality. OpenFlow is \nimplemented in most, if not all, SDN controllers.\n• A network-wide state-management layer. The ultimate control decisions made by \nthe SDN control plane—for example, configuring flow tables in all switches to \nachieve the desired end-end forwarding, to implement load balancing, or to imple-"
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:370:0",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 370,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "ipv4_nat_dhcp",
+      "text": "4.3 • THE INTERNET PROTOCOL (IP): IPV4, ADDRESSING, IPV6, AND MORE 343\nDHCP server:\n223.1.2.5\nArriving client\nDHCP discover\nTime\nTime\nsrc: 0.0.0.0, 68\ndest: 255.255.255.255,67\nDHCPDISCOVER\nyiaddr: 0.0.0.0\ntransaction ID: 654\nsrc: 223.1.2.5, 67\ndest: 255.255.255.255,68\nDHCPOFFER\nyiaddrr: 223.1.2.4\ntransaction ID: 654\nDHCP server ID: 223.1.2.5\nLifetime: 3600 secs\nDHCP offer\nsrc: 223.1.2.5, 67\ndest: 255.255.255.255,68\nDHCPACK\nyiaddrr: 223.1.2.4\ntransaction ID: 655\nDHCP server ID: 223.1.2.5\nLifetime: 3600 secs\nDHCP ACK\nsrc: 0.0.0.0, 68\ndest: 255.255.255.255, 67\nDHCPREQUEST\nyiaddrr: 223.1.2.4\ntransaction ID: 655\nDHCP server ID: 223.1.2.5\nLifetime: 3600 secs\nDHCP request\nFigure 4.24 ♦ DHCP client-server interaction"
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:378:3",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 378,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "ipv4_nat_dhcp",
+      "text": "receives the IPv4 datagram (it is the destination of the IPv4 datagram!), determines \nthat the IPv4 datagram contains an IPv6 datagram (by observing that the protocol \nnumber field in the IPv4 datagram is 41 [RFC 4213], indicating that the IPv4 \npayload is a IPv6 datagram), extracts the IPv6 datagram, and then routes the IPv6 \ndatagram exactly as it would if it had received the IPv6 datagram from a directly \nconnected IPv6 neighbor.\nWe end this section by noting that while the adoption of IPv6 was initially slow \nto take off [Lawton 2001; Huston 2008b], momentum has been building. NIST \n[NIST IPv6 2020] reports that more than a third of US government second-level \ndomains are IPv6-enabled. On the client side, Google reports that about 25 percent"
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:377:1",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 377,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "ipv4_nat_dhcp",
+      "text": "passed on to the protocol specified in the next header field.\nThe discussion above identified the purpose of the fields that are included in the \nIPv6 datagram. Comparing the IPv6 datagram format in Figure 4.26 with the IPv4 \ndatagram format that we saw in Figure 4.17, we notice that several fields appearing \nin the IPv4 datagram are no longer present in the IPv6 datagram:\n• Fragmentation/reassembly. IPv6 does not allow for fragmentation and reassem-\nbly at intermediate routers; these operations can be performed only by the source \nand destination. If an IPv6 datagram received by a router is too large to be for-\nwarded over the outgoing link, the router simply drops the datagram and sends a \n“Packet Too Big” ICMP error message (see Section 5.6) back to the sender. The"
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:371:1",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 371,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "ipv4_nat_dhcp",
+      "text": "From a mobility aspect, DHCP does have one very significant shortcoming. \nSince a new IP address is obtained from DHCP each time a node connects to a \nnew subnet, a TCP connection to a remote application cannot be maintained as a \nmobile node moves between subnets. In Chapter 7, we will learn how mobile cel-\nlular networks allow a host to retain its IP address and ongoing TCP connections as \nit moves between base stations in a provider’s cellular network. Additional details \nabout DHCP can be found in [Droms 2002] and [dhc 2020]. An open source refer-\nence implementation of DHCP is available from the Internet Systems Consortium \n[ISC 2020].\n4.3.3 Network Address Translation (NAT)\nGiven our discussion about Internet addresses and the IPv4 datagram format,"
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:541:1",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 541,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "ipv4_nat_dhcp",
+      "text": "addresses in the CIDR (Section 4.3.3) block 68.85.2.0/24. In this example, all \nIP addresses used within the school are thus within Comcast’s address block. \nLet’s suppose the DHCP server allocates address 68.85.2.101 to Bob’s laptop. \nThe DHCP server creates a DHCP ACK message (Section 4.3.3) containing \nthis IP address, as well as the IP address of the DNS server (68.87.71.226), \nthe IP address for the default gateway router (68.85.2.1), and the subnet block \n(68.85.2.0/24) (equivalently, the “network mask”). The DHCP message is \nput inside a UDP segment, which is put inside an IP datagram, which is put \ninside an Ethernet frame. The Ethernet frame has a source MAC address of the \nrouter’s interface to the home network (00:22:6B:45:1F:1B) and a destination"
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:309:1",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 309,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "http_quic",
+      "text": "can be made to QUIC at “application-update timescales,” that is, much faster than \nTCP or UDP update timescales.\n3.9 Summary\nWe began this chapter by studying the services that a transport-layer protocol can \nprovide to network applications. At one extreme, the transport-layer protocol can be \nvery simple and offer a no-frills service to applications, providing only a multiplexing/\ndemultiplexing function for communicating processes. The Internet’s UDP protocol \nTLS encryption \nTCP RDT\nTCP CC\nTCP RDT\nTCP CC\nTLS encryption \nHTTP\nrequest\nHTTP\nrequest\nHTTP\nrequest\nQUIC congestion control \nQUIC\nencryption\nQUIC\nencryption\nQUIC\nencryption\nQUIC RDT\nQUIC RDT\nQUIC RDT\nHTTP\nrequest\nHTTP\nrequest\nHTTP\nrequest\nQUIC congestion control \nQUIC\nencryption\nQUIC\nencryption\nQUIC\nencryption\nQUIC RDT\nQUIC RDT"
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:309:2",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 309,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "http_quic",
+      "text": "QUIC\nencryption\nQUIC\nencryption\nQUIC\nencryption\nQUIC RDT\nQUIC RDT\nQUIC RDT\nUDP\nUDP\nTransport\nApplication\na. HTTP 1.1\nb. HTTP/3\nHTTP\nrequest\nHTTP\nrequest\nHTTP\nrequest\nHTTP\nrequest\nHTTP\nrequest\nHTTP\nrequest\nFigure 3.59 ♦ (a) HTTP/1.1: a single-connection client and server using application-level TLS \nencryption over TCP’s reliable data transfer (RDT) and congestion control (CC) \n(b) HTTP/3: a multi-stream client and server using QUIC’s encryption, reliable \ndata transfer and congestion control over UDP’s unreliable datagram service"
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:308:2",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 308,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "http_quic",
+      "text": "byte delivery, this means that the multiple HTTP requests must be delivered in-\norder at the destination HTTP server. Thus, if bytes from one HTTP request are \nlost, the remaining HTTP requests can not be delivered until those lost bytes are \nretransmitted and correctly received by TCP at the HTTP server—the so-called \nHOL blocking problem that we encountered earlier in Section 2.2.5. Since QUIC \nprovides a reliable in-order delivery on a per-stream basis, a lost UDP segment \nonly impacts those streams whose data was carried in that segment; HTTP mes-\nsages in other streams can continue to be received and delivered to the applica-\ntion. QUIC provides reliable data transfer using acknowledgment mechanisms \nsimilar to TCP’s, as specified in [RFC 5681].\nIP\nTCP\nTLS\nHTTP/2\nIP\nUDP\nQUIC"
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:224:2",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 224,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "http_quic",
+      "text": "edgment and retransmission mechanisms, such as those we’ll study in the next \nsection). We mentioned earlier that the QUIC protocol implements reliability \nin an application-layer protocol on top of UDP. But this is a nontrivial task that \nwould keep an application developer busy debugging for a long time. Neverthe-\nless, building reliability directly into the application allows the application to “have \nElectronic mail\nRemote terminal access\nSecure remote terminal access\nWeb\nFile transfer\nRemote ﬁle server\nStreaming multimedia\nInternet telephony\nNetwork management\nName translation\nSMTP\nTelnet\nSSH\nHTTP, HTTP/3\nFTP\nNFS\nDASH\ntypically proprietary\nSNMP\nDNS\nTCP\nTCP\nTCP\nTCP (for HTTP), UDP (for HTTP/3) \nTCP\nTypically UDP\nTCP\nUDP or TCP\nTypically UDP\nTypically UDP\nApplication\nApplication-Layer"
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:307:1",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 307,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "http_quic",
+      "text": "[Afanasyev 2010] and [Narayan 2018].\nQUIC: Quick UDP Internet Connections\nIf the transport services needed by an application don’t quite fit either the UDP \nor TCP service models—perhaps an application needs more services than those \nprovided by UDP but does not want all of the particular functionality that comes \nwith TCP, or may want different services than those provided by TCP—applica-\ntion designers can always “roll their own” protocol at the application layer. This \nis the approach taken in the QUIC (Quick UDP Internet Connections) protocol \n[Langley 2017, QUIC 2020]. Specifically, QUIC is a new application-layer pro-\ntocol designed from the ground up to improve the performance of transport-layer \nservices for secure HTTP. QUIC has already been widely deployed, although is"
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:307:3",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 307,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "http_quic",
+      "text": "As shown in Figure 3.58, QUIC is an application-layer protocol, using UDP as \nits underlying transport-layer protocol, and is designed to interface above specifi-\ncally to a simplified but evolved version of HTTP/2. In the near future, HTTP/3 \nwill natively incorporate QUIC [HTTP/3 2020]. Some of QUIC’s major features \ninclude:\n• Connection-Oriented and Secure. Like TCP, QUIC is a connection-oriented \nprotocol between two endpoints. This requires a handshake between endpoints \nto  set up the QUIC connection state. Two pieces of connection state are the \nsource and destination connection ID. All QUIC packets are encrypted, and as \nsuggested in Figure 3.58, QUIC combines the handshakes needed to establish \nconnection state with those needed for authentication and encryption (transport"
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:580:0",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 580,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "wifi_csma_ca",
+      "text": "7.3 • WIFI: 802.11 WIRELESS LANS 553\nThe use of the RTS and CTS frames can improve performance in two important \nways:\n• The hidden station problem is mitigated, since a long DATA frame is transmitted \nonly after the channel has been reserved.\n• Because the RTS and CTS frames are short, a collision involving an RTS or CTS \nframe will last only for the duration of the short RTS or CTS frame. Once the RTS \nand CTS frames are correctly transmitted, the following DATA and ACK frames \nshould be transmitted without collisions.\nYou are encouraged to check out the 802.11 animation in the textbook’s Web site. \nThis interactive animation illustrates the CSMA/CA protocol, including the RTS/\nCTS exchange sequence.\nAlthough the RTS/CTS exchange can help reduce collisions, it also introduces"
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:578:0",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 578,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "wifi_csma_ca",
+      "text": "7.3 • WIFI: 802.11 WIRELESS LANS 551\nbackoff values that are close enough that the transmission from the station starting \nfirst have yet to reach the second station. Recall that we encountered this problem \nearlier in our discussion of random access algorithms in the context of Figure 6.12.\nDealing with Hidden Terminals: RTS and CTS\nThe 802.11 MAC protocol also includes a nifty (but optional) reservation scheme \nthat helps avoid collisions even in the presence of hidden terminals. Let’s investi-\ngate this scheme in the context of Figure 7.11, which shows two wireless stations \nand one access point. Both of the wireless stations are within range of the AP \n(whose coverage is shown as a shaded circle) and both have associated with the AP."
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:579:0",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 579,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "wifi_csma_ca",
+      "text": "552 CHAPTER 7 • WIRELESS AND MOBILE NETWORKS\nserves two purposes: It gives the sender explicit permission to send and also instructs \nthe other stations not to send for the reserved duration.\nThus, in Figure 7.12, before transmitting a DATA frame, H1 first broadcasts an RTS \nframe, which is heard by all stations in its circle, including the AP. The AP then responds \nwith a CTS frame, which is heard by all stations within its range, including H1 and H2. \nStation H2, having heard the CTS, refrains from transmitting for the time specified in the \nCTS frame. The RTS, CTS, DATA, and ACK frames are shown in Figure 7.12.\nFigure 7.12 ♦ Collision avoidance using the RTS and CTS frames\nDestination\nAll other nodes\nDefer access\nSource\nDIFS\nACK\nSIFS\nSIFS\nSIFS\nDATA\nCTS\nCTS\nACK\nRTS"
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:580:1",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 580,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "wifi_csma_ca",
+      "text": "Although the RTS/CTS exchange can help reduce collisions, it also introduces \ndelay and consumes channel resources. For this reason, the RTS/CTS exchange is \nonly used (if at all) to reserve the channel for the transmission of a long DATA \nframe. In practice, each wireless station can set an RTS threshold such that the RTS/\nCTS sequence is used only when the frame is longer than the threshold. For many \nwireless stations, the default RTS threshold value is larger than the maximum frame \nlength, so the RTS/CTS sequence is skipped for all DATA frames sent.\nUsing 802.11 as a Point-to-Point Link\nOur discussion so far has focused on the use of 802.11 in a multiple access setting. We \nshould mention that if two nodes each have a directional antenna, they can point their"
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:624:2",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 624,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "wifi_csma_ca",
+      "text": "SECTION 7.3\n R5. Describe the role of the beacon frames in 802.11.\n R6. True or false: Before an 802.11 station transmits a data frame, it must first \nsend an RTS frame and receive a corresponding CTS frame.\n R7. Why are acknowledgments used in 802.11 but not in wired Ethernet?\n R8. True or false: Ethernet and 802.11 use the same frame structure.\n R9. Describe how the RTS threshold works.\n R10. Suppose the IEEE 802.11 RTS and CTS frames were as long as the standard \nDATA and ACK frames. Would there be any advantage to using the CTS and \nRTS frames? Why or why not?\n R11. Section 7.3.4 discusses 802.11 mobility, in which a wireless station moves \nfrom one BSS to another within the same subnet. When the APs are intercon-"
+    },
+    {
+      "id": "data/Wireless Communication Networks and Systems.pdf:25:2",
+      "source": "data/Wireless Communication Networks and Systems.pdf",
+      "page": 25,
+      "bookTitle": "Wireless Communication Networks and Systems",
+      "authors": "Cory Beard & William Stallings",
+      "domain": "Wireless",
+      "topic": "wireless_fading_ofdm",
+      "text": "• Adaptive modulation and coding dynamically adjusts the modulation and cod-\ning to measurements of the current channel conditions.\n• Equalization counteracts the multipath effects of the channel.\n• ­Multiple-​­input ­multiple-​­output systems use multiple antennas to point signals \nstrongly in certain directions, send simultaneous signals in multiple directions, \nor send parallel streams of data.\n• Direct sequence spread spectrum expands the signal over a wide bandwidth \nso that problems in parts of the bandwidth are overcome because of the wide \nbandwidth.\n• Orthogonal frequency division multiplexing breaks a signal into many lower \nrate bit streams where each is less susceptible to multipath problems.\nSpectrum regulations also affect the capabilities of wireless communications."
+    },
+    {
+      "id": "data/Wireless Communication Networks and Systems.pdf:6:0",
+      "source": "data/Wireless Communication Networks and Systems.pdf",
+      "page": 6,
+      "bookTitle": "Wireless Communication Networks and Systems",
+      "authors": "Cory Beard & William Stallings",
+      "domain": "Wireless",
+      "topic": "wireless_fading_ofdm",
+      "text": "6  contents\n \n5.3 \nFading in the Mobile Environment 124\n \n5.4 \nChannel Correction Mechanisms 129\n \n5.5 \nDigital Signal Encoding Techniques 133\n \n5.6 \nCoding and Error Control 137\n \n5.7 \nOrthogonal Frequency Division Multiplexing (OFDM) 158\n \n5.8 \nSpread Spectrum 164\n \n5.9 \nRecommended Reading 170\n \n5.10 \nKey Terms, Review Questions, and Problems 171\nChapter 6 The Wireless Channel 174\n \n6.1 \nAntennas 175\n \n6.2 \nSpectrum Considerations 181\n \n6.3 \n­Line-​­Of-​­Sight Transmission 188\n \n6.4 \nFading in the Mobile Environment 200\n \n6.5 \nChannel Correction Mechanisms 207\n \n6.6 \nRecommended Reading 215\n \n6.7 \nKey Terms, Review Questions, and Problems 215\nChapter 7 Signal Encoding Techniques 219\n \n7.1 \nSignal Encoding Criteria 221\n \n7.2 \nDigital Data, Analog Signals 223\n \n7.3"
+    },
+    {
+      "id": "data/Wireless Communication Networks and Systems.pdf:25:1",
+      "source": "data/Wireless Communication Networks and Systems.pdf",
+      "page": 25,
+      "bookTitle": "Wireless Communication Networks and Systems",
+      "authors": "Cory Beard & William Stallings",
+      "domain": "Wireless",
+      "topic": "wireless_fading_ofdm",
+      "text": "of the signal to arrive at the receiver at different times with different attenuations. \nThis creates the problem of multipath fading when the signals add together and \ncan cause the signal to be significantly degraded. Wireless signals also suffer from \nnoise, interference from other users, and Doppler shifting caused by movement of \ndevices.\nA series of approaches are used to combat these problems of wireless trans-\nmission. All are discussed in this book.\n• Modulation sends digital data in a signal format that sends as many bits as \npossible for the current wireless channel.\n• Error control coding, also known as channel coding, adds extra bits to a signal \nso that errors can be detected and corrected.\n• Adaptive modulation and coding dynamically adjusts the modulation and cod-"
+    },
+    {
+      "id": "data/Cable and Wireless Networks_ Theory and Practice.pdf:39:2",
+      "source": "data/Cable and Wireless Networks_ Theory and Practice.pdf",
+      "page": 39,
+      "bookTitle": "Cable and Wireless Networks: Theory and Practice",
+      "authors": "F. L. Lewis & E. Kranakis",
+      "domain": "Wireless",
+      "topic": "wireless_fading_ofdm",
+      "text": "approach, multiplexing data into multiple narrow subbands, as adopted by orthogonal frequency \ndivision multiplexing (OFDM) [Marques da Silva et al. 2010]. The OFDM technique has been \nselected for LTE, as opposed to wideband code division multiple access that is the air interface \ntechnique that has been selected by European Telecommunications Standard Institute for UMTS. \nThus, the problem of ISI can be mitigated. But still, the requirement for increased bandwidth \nremains, which is crucial with regard to the fact that the frequency spectrum has become a valu-\nable resource. This imposes the need to find schemes able to reach improved spectral efficien-\ncies, such as higher order modulation schemes, the use of multiple antennas at transmitter and"
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:586:2",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 586,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "wireless_fading_ofdm",
+      "text": "fied in the 802.11 standard, but rather are made possible by mechanisms specified in \nthe standard. This allows different vendors to implement these capabilities using their \nown (proprietary) approaches, presumably giving them an edge over the competition.\n802.11 Rate Adaptation\nWe saw earlier in Figure 7.3 that different modulation techniques (with the different \ntransmission rates that they provide) are appropriate for different SNR scenarios. \nConsider, for example, a mobile 802.11 user who is initially 20 meters away from \nthe base station, with a high signal-to-noise ratio. Given the high SNR, the user can \ncommunicate with the base station using a physical-layer modulation technique that \nprovides high transmission rates while maintaining a low BER. This is one happy"
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:563:3",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 563,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "wireless_fading_ofdm",
+      "text": "employ not only powerful CRC error detection codes, but also link-level relia-\nble-data-transfer protocols that retransmit corrupted frames.\nHaving considered the impairments that can occur on a wireless channel, let’s next \nturn our attention to the host receiving the wireless signal. This host receives an elec-\ntromagnetic signal that is a combination of a degraded form of the original signal trans-\nmitted by the sender (degraded due to the attenuation and multipath propagation effects \nthat we discussed above, among others) and background noise in the environment. \nThe signal-to-noise ratio (SNR) is a relative measure of the strength of the received \nsignal (i.e., the information being transmitted) and this noise. The SNR is typically"
+    },
+    {
+      "id": "data/Wireless Networking_ Understanding Internetworking Challenges.pdf:21:0",
+      "source": "data/Wireless Networking_ Understanding Internetworking Challenges.pdf",
+      "page": 21,
+      "bookTitle": "Wireless Networking: Understanding Internetworking Challenges",
+      "authors": "Jack L. Burbank et al.",
+      "domain": "Wireless",
+      "topic": "wireless_mobility",
+      "text": "xx    List of Acronyms\nBSN\nBlock sequence number\nNetworking\nBSS\nBasic service set\n  or Base station subsystem\nNetworking/WLAN/IEEE \n802.11\nCellular/2G/GSM\nBSSGP\nBase station system GPRS \nprotocol\nCellular/2G/GSM\nBT\nBluetooth\nNetworking/WPAN\nBTC\nBlock turbo code\nCommunications/Coding\nBTS\nBase transceiver station\nCellular/2G/GSM\nBTTI\nBasic transmission time interval\nCellular/2G/GSM\nBU\nBinding update\nNetworking/Mobility/MIP\nBWA\nBroadband wireless access\nNetworking\nCA\nCell allocation\nCellular/2G/GSM\nCAC\nChannel Access Code\nNetworking/WPAN/\nBluetooth\nCAMEL\nCustomized applications for \nmobile networks enhanced logic\nCellular/2G/GSM\nCAZAC\nConstant amplitude zero \nautocorrelation\nGeneral\nCBC\nCell broadcast center\nCellular/2G/GSM\nCBCH\nCell broadcast channel\nCellular/2G/GSM\nCBC-MAC"
+    },
+    {
+      "id": "data/Wireless Networking_ Understanding Internetworking Challenges.pdf:26:0",
+      "source": "data/Wireless Networking_ Understanding Internetworking Challenges.pdf",
+      "page": 26,
+      "bookTitle": "Wireless Networking: Understanding Internetworking Challenges",
+      "authors": "Jack L. Burbank et al.",
+      "domain": "Wireless",
+      "topic": "wireless_mobility",
+      "text": "List of Acronyms    xxv\nE-UTRA\nEvolved Universal Terrestrial \nRadio Access\nCellular/4G/LTE\nE-UTRAN\nEvolved Universal Terrestrial \nRadio Access Network\nCellular/4G/LTE\nEV-DO\nEvolution—Data Optimized\nCellular/3G/CDMA2000\nEV-DV\nEvolution-Data/Voice\nCellular/3G/CDMA2000\nEVRC\nEnhanced Variable Rate Codec\nCellular/3G/CDMA2000\nEVRC-B\nEnhanced Variable Rate Codec B\nCellular/3G/CDMA2000\nFA\nForeign agent\nNetworking\nFACCH\nFast associated control channel\nCellular/2G/GSM\nFACH\nForward access channel\nCellular/3G/UMTS\nFANR\nFast ACK/NACK reporting\nCellular/2G/GSM\nFB\nFrequency correction burst\nCellular/2G/GSM\nF-BCCH\nForward broadcast control channel\nCellular/3G/CDMA2000\nF-CAPICH\nForward common auxiliary pilot \nchannel\nCellular/3G/CDMA2000\nFCC\nFederal Communications \nCommission\nRegulatory Bodies/United"
+    },
+    {
+      "id": "data/Wireless Networking_ Understanding Internetworking Challenges.pdf:29:0",
+      "source": "data/Wireless Networking_ Understanding Internetworking Challenges.pdf",
+      "page": 29,
+      "bookTitle": "Wireless Networking: Understanding Internetworking Challenges",
+      "authors": "Jack L. Burbank et al.",
+      "domain": "Wireless",
+      "topic": "wireless_mobility",
+      "text": "xxviii    List of Acronyms\nHSCSD\nHigh-speed circuit-switched data\nCellular/2G/GSM\nHSDPA\nHigh-Speed Downlink Packet \nAccess\nCellular/3G/UMTS\nHS-DPCCH\nHigh-speed dedicated physical \ncontrol channel\nCellular/3G/UMTS\nHS-DSCH\nHigh-speed downlink shared \nchannel\nCellular/3G/UMTS\nHSGW\nHRPD serving gateway\nCellular/3G/CDMA2000\nHSP\nHeadset Profile\nNetworking/WPAN/\nBluetooth\nHSPA\nHigh-Speed Packet Access\nCellular/3G/UMTS\nHSPA+\nEvolved High Speed Packet \nAccess\nCellular/3G/UMTS\nHS-PDSCH\nHigh-speed physical downlink \nshared channel\nCellular/3G/UMTS\nHSS\nHome subscriber server\nCellular/3GPP\nHS-SCCH\nHigh-speed shared control channel\nCellular/3G/UMTS\nHSUPA\nHigh-Speed Uplink Packet Access\nCellular/3G/UMTS\nIAC\nInquiry Access Code\nNetworking/WPAN/\nBluetooth\nIAPP\nInter-Access-Point Protocol"
+    },
+    {
+      "id": "data/Wireless Networking_ Understanding Internetworking Challenges.pdf:19:0",
+      "source": "data/Wireless Networking_ Understanding Internetworking Challenges.pdf",
+      "page": 19,
+      "bookTitle": "Wireless Networking: Understanding Internetworking Challenges",
+      "authors": "Jack L. Burbank et al.",
+      "domain": "Wireless",
+      "topic": "wireless_mobility",
+      "text": "xviii    List of Acronyms\nAICH\nAcquisition indicator channel\nCellular/3G/UMTS\nAID\nAssociation identifier\nNetworking/WLAN/IEEE \n802.11\nAIFS\nArbitration interframe space\nNetworking/WLAN/IEEE \n802.11\nAIMD\nAdditive increase/multiplicative \ndecrease\nNetworking/TCP\nAIPN\nAll-IP network\nCellular/4G\nALMP\nAir link management protocol\nCellular/3G/CDMA2000\nALOHANET\nRefers to the ALOHA Network \n(Not an acronym)\nNetworking\nAM\nAcknowledged mode\nCellular/3GPP\nAMC\nAdaptive modulation and coding\nCommunications\nAMPS\nAdvanced Mobile Phone Service\nCellular/1G\nAMR\nAdaptive multirate\nCellular/2G/GSM\nAMR-WB\nWideband adaptive multirate\nCellular/2G/GSM\nANR\nAutomatic neighbor relations\nCellular/4G/LTE\nANSI\nAmerican National Standards \nInstitute\nStandards Bodies\nAODV\nAd hoc on-demand distance \nvector"
+    },
+    {
+      "id": "data/Wireless Networking_ Understanding Internetworking Challenges.pdf:21:1",
+      "source": "data/Wireless Networking_ Understanding Internetworking Challenges.pdf",
+      "page": 21,
+      "bookTitle": "Wireless Networking: Understanding Internetworking Challenges",
+      "authors": "Jack L. Burbank et al.",
+      "domain": "Wireless",
+      "topic": "wireless_mobility",
+      "text": "Cellular/2G/GSM\nCBCH\nCell broadcast channel\nCellular/2G/GSM\nCBC-MAC\nCipher block chaining with \nmessage authentication codes\nNetworking/IEEE 802\nCC\nConvolutional code\nCommunications/Coding\n  or Channel combination\nCellular/2G/GSM\nCCA\nClear channel assessment\nNetworking/WLAN/IEEE \n802.11\nCCCH\nCommon control channel\nCellular/3GPP\nCCE\nControl channel entity\nCellular/4G/LTE\nCCF\nCDMA Certification Forum\nTrade Associations\nCCI\nCochannel interference\nCommunications\nCCK\nComplimentary Code Keying\nCommunications/Modulation\nCCMP\nCounter mode with CBC-MAC \nProtocol\nNetworking/IEEE 802\nCCO\nCoverage and capacity \noptimization\nCellular/4G/LTE\nCCS\nCommon channel signaling\nNetworking/ ATM\nCCSA\nChina Communications Standards \nAssociation\nStandards Bodies\nCDD\nCyclic delay diversity\nCommunications/Antenna"
+    },
+    {
+      "id": "data/Wireless Networking_ Understanding Internetworking Challenges.pdf:25:0",
+      "source": "data/Wireless Networking_ Understanding Internetworking Challenges.pdf",
+      "page": 25,
+      "bookTitle": "Wireless Networking: Understanding Internetworking Challenges",
+      "authors": "Jack L. Burbank et al.",
+      "domain": "Wireless",
+      "topic": "wireless_mobility",
+      "text": "xxiv    List of Acronyms\nECM\nEPS connection management\nCellular/4G/LTE\nECN\nExplicit congestion notification\nNetworking/Cross-layer \ndesign\nECSD\nEnhanced circuit-switched data\nCellular/2G/GSM\nEDCF\nEnhanced distributed coordination \nfunction\nNetworking/WLAN/IEEE \n802.11\nE-DCH\nEnhanced uplink dedicated \nchannel\nCellular/3G/UMTS\nEDGE\nEnhanced Data rates for Global \nEvolution\nCellular/2G/GSM\nE-DPCCH\nEnhanced dedicated physical \ncontrol channel\nCellular/3G/UMTS\nE-DPDCH\nEnhanced dedicated physical data \nchannel\nCellular/3G/UMTS\nEDR\nEnhanced Data Rate\nNetworking/WPAN/\nBluetooth\nEFR\nEnhanced full-rate\nCellular/2G/GSM\nEGPRS\nEnhanced General Packet Radio \nService\nCellular/2G/GSM\nE-HICH\nEnhanced hybrid indicator channel\nCellular/3G/UMTS\nEIA\nElectronic Industries Association\nStandards Bodies\neICIC"
+    },
+    {
+      "id": "data/Fundamentals of Information Systems Security.pdf:5:1",
+      "source": "data/Fundamentals of Information Systems Security.pdf",
+      "page": 5,
+      "bookTitle": "Fundamentals of Information Systems Security",
+      "authors": "David Kim & Michael G. Solomon",
+      "domain": "Cybersecurity",
+      "topic": "security_cia_triad",
+      "text": "KEY CONCEPTS AND TERMS    70\nCHAPTER 2 ASSESSMENT    70\nCHAPTER 3 \nRisks, Threats, and Vulnerabilities    72\nRisk Management and Information Security    73\nRisk Terminology    74\nElements of Risk    75\nPurpose of Risk Management    76\nThe Risk Management Process    76\nIdentify Risks    78\nAssess and Prioritize Risks    79\nPlan a Risk Response Strategy    83\nImplement the Risk Response Plan    86\nMonitor and Control Risk Response    89\nIT and Network Infrastructure    90\nIntellectual Property    91\nFinances and Financial Data    92\nService Availability and Productivity    92\nReputation    93\nWho Are the Perpetrators?    93\nvi \nContents\n© Jones & Bartlett Learning LLC, an Ascend Learning Company. NOT FOR SALE OR DISTRIBUTION."
+    },
+    {
+      "id": "data/Fundamentals of Information Systems Security.pdf:21:0",
+      "source": "data/Fundamentals of Information Systems Security.pdf",
+      "page": 21,
+      "bookTitle": "Fundamentals of Information Systems Security",
+      "authors": "David Kim & Michael G. Solomon",
+      "domain": "Cybersecurity",
+      "topic": "security_cia_triad",
+      "text": "The Authors\nDavid Kim is the president of Security Evolutions, Inc. (SEI; www.security-evolutions.com), \nlocated outside the Washington, DC, metropolitan area. SEI provides governance, risk, and \ncompliance consulting services for public and private sector clients globally. SEI’s clients \ninclude health care institutions, banking institutions, governments, and international air­\nports. SEI’s IT security consulting services include security risk assessments, vulnerability \nassessments, compliance audits, and designing of layered security solutions for enterprises. \nIn addition, available services include developing business continuity and disaster recov­\nery plans. Mr. Kim’s IT and IT security experience encompasses more than 30+ years of"
+    },
+    {
+      "id": "data/Fundamentals of Information Systems Security.pdf:17:2",
+      "source": "data/Fundamentals of Information Systems Security.pdf",
+      "page": 17,
+      "bookTitle": "Fundamentals of Information Systems Security",
+      "authors": "David Kim & Michael G. Solomon",
+      "domain": "Cybersecurity",
+      "topic": "security_cia_triad",
+      "text": "security. With recent compliance laws requiring organizations to protect and secure private \ndata and reduce liability, information systems security has never been more recognized than \nit is now.\nPart II is adapted from CompTIA’s Security+ professional certification. CompTIA’s \nSecurity+ is the most widely accepted foundational, vendor-neutral IT security knowledge \nand skills professional certification. As a benchmark for foundational knowledge and best \npractices in IT security, the Security+ professional certification includes the essential prin­\nciples for network security, operational security, and compliance. Also covering application, \ndata, and host security, threats and vulnerabilities, access control, identity management,"
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:666:0",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 666,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "security_cia_triad",
+      "text": "8.5 • SECURING E-MAIL 639\n8.5 Securing E-Mail\nIn previous sections, we examined fundamental issues in network security, including \nsymmetric key and public key cryptography, end-point authentication, key distribu-\ntion, message integrity, and digital signatures. We are now going to examine how \nthese tools are being used to provide security in the Internet.\nInterestingly, it is possible to provide security services in any of the top four \nlayers of the Internet protocol stack. When security is provided for a specific applica-\ntion-layer protocol, the application using the protocol will enjoy one or more security \nservices, such as confidentiality, authentication, or integrity. When security is pro-"
+    },
+    {
+      "id": "data/Fundamentals of Information Systems Security.pdf:6:1",
+      "source": "data/Fundamentals of Information Systems Security.pdf",
+      "page": 6,
+      "bookTitle": "Fundamentals of Information Systems Security",
+      "authors": "David Kim & Michael G. Solomon",
+      "domain": "Cybersecurity",
+      "topic": "security_cia_triad",
+      "text": "KEY CONCEPTS AND TERMS    112\nCHAPTER 3 ASSESSMENT    112\nCHAPTER 4 \nBusiness Drivers of Information Security    114\nRisk Management’s Importance to the Organization    115\nUnderstanding the Relationship between a BIA, a BCP, and a DRP    118\nBusiness Impact Analysis (BIA)    118\nBusiness Continuity Plan (BCP)    119\nDisaster Recovery Plan (DRP)    121\nAssessing Risks, Threats, and Vulnerabilities    125\nClosing the Information Security Gap    126\nAdhering to Compliance Laws    127\nKeeping Private Data Confidential    131\nMobile Workers and Use of Personally Owned Devices    132\nBYOD Concerns    133\nEndpoint and Device Security    134\nContents \nvii\n© Jones & Bartlett Learning LLC, an Ascend Learning Company. NOT FOR SALE OR DISTRIBUTION."
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:706:2",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 706,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "crypto_tls_pki",
+      "text": "integrity of the message itself. One important difference is that MACs do not \nrely on encryption whereas digital signatures require a public key infrastruc-\nture. Both techniques are extensively used in practice, as we saw in Sections 8.5 \nthrough 8.8. Furthermore, digital signatures are used to create digital certificates, \nwhich are important for verifying the validity of public keys. In Section 8.4, we \n examined endpoint authentication and introduced nonces to defend against the \nreplay attack.\nIn Sections 8.5 through 8.8 we examined several security networking protocols \nthat enjoy extensive use in practice. We saw that symmetric key cryptography is at \nthe core of PGP, SSL, IPsec, and wireless security. We saw that public key cryptog-"
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:645:3",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 645,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "crypto_tls_pki",
+      "text": "except over the network. \nIs it possible for two parties to communicate with encryption without having \na shared secret key that is known in advance? In 1976, Diffie and Hellman [Diffie \n1976] demonstrated an algorithm (known now as Diffie-Hellman Key Exchange) \nto do just that—a radically different and marvelously elegant approach toward \nsecure communication that has led to the development of today’s public key cryp-\ntography systems. We’ll see shortly that public key cryptography systems also \nhave several wonderful properties that make them useful not only for encryption, \nbut for authentication and digital signatures as well. Interestingly, it has come to light \nthat ideas similar to those in [Diffie 1976] and [RSA 1978] had been independently"
+    },
+    {
+      "id": "data/Abraham-Silberschatz-Operating-System-Concepts-10th-2018.pdf:780:1",
+      "source": "data/Abraham-Silberschatz-Operating-System-Concepts-10th-2018.pdf",
+      "page": 780,
+      "bookTitle": "Operating System Concepts (10th Ed.)",
+      "authors": "A. Silberschatz, P. B. Galvin & G. Gagne",
+      "domain": "OS & Architecture",
+      "topic": "crypto_tls_pki",
+      "text": "cation between the two will require generation of new session keys.\nThe TLS protocol is initiated by a client c to communicate securely with a\nserver. Prior to the protocol’s use, the server s is assumed to have obtained a\ncertificate, denoted certs, from certification authority CA. This certificate is a\nstructure containing the following:\n• Various attributes (attrs) of the server, such as its unique distinguished\nname and its common (DNS) name\n• The identity of a asymmetric encryption algorithm E() for the server\n• The public key ke of this server\n• A validity interval (interval) during which the certificate should be consid-\nered valid\n• A digital signature a on the above information made by the CA—that is,\na = SkCA(⟨attrs, Eke, interval ⟩)"
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:651:1",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 651,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "crypto_tls_pki",
+      "text": "Another popular public-key encryption algorithm is the Diffie-Hellman algo-\nrithm, which we will briefly explore in the homework problems. Diffie-Hellman \nis not as versatile as RSA in that it cannot be used to encrypt messages of arbitrary \nlength; it can be used, however, to establish a symmetric session key, which is in turn \nused to encrypt messages.\n8.3 Message Integrity and Digital Signatures\nIn the previous section, we saw how encryption can be used to provide confidenti-\nality to two communicating entities. In this section, we turn to the equally impor-\ntant cryptography topic of providing message integrity (also known as message \n authentication). Along with message integrity, we will discuss two related topics in \nthis section: digital signatures and end-point authentication."
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:660:0",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 660,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "crypto_tls_pki",
+      "text": "8.3 • MESSAGE INTEGRITY AND DIGITAL SIGNATURES 633\nFigure 8.13 ♦ Trudy masquerades as Bob using public key cryptography\nTrudy’s private\nkey, KT\n–\nTrudy’s public\nkey, KT\n+\nSigned (using\nTrudy's private key)\nmessage digest\nFgkopdgoo69cmxw\n54psdterma[asofmz\nMessage\nAlice,\nDeliver a pizza to me.\n Bob\nMany-to-one\nhash function\nAlice uses Trudy’s\npublic key, thinking\nit is Bob’s, and\nconcludes the\nmessage is from Bob\nPIZZA\nEncryption\nalgorithm\nthe public key and globally unique identifying information about the owner of \nthe public key (for example, a human name or an IP address). The certificate is \ndigitally signed by the CA. These steps are shown in Figure 8.14.\nLet us now see how certificates can be used to combat pizza-ordering prank-"
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:649:1",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 649,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "crypto_tls_pki",
+      "text": "process. As a result, RSA is often used in practice in combination with symmet-\nric key cryptography. For example, if Alice wants to send Bob a large amount of \nencrypted data, she could do the following. First Alice chooses a key that will \nbe used to encode the data itself; this key is referred to as a session key, and is \ndenoted by KS. Alice must inform Bob of the session key, since this is the shared \n symmetric key they will use with a symmetric key cipher (e.g., with DES or AES). \nAlice encrypts the session key using Bob’s public key, that is, computes c = (KS)e \nmod n. Bob receives the RSA-encrypted session key, c, and decrypts it to obtain \nTable 8.2 ♦ Alice’s RSA encryption, e = 5, n = 35\nPlaintext Letter\nm: numeric representation\nme\nCiphertext c = me mod n\nl\n12\n248832\n17\no\n15"
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:374:3",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 374,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "firewall_ids_ipsec",
+      "text": "This database is automatically updated as new attacks are discovered. As packets \npass through the IDS, the IDS attempts to match header fields and payloads to the \nsignatures in its signature database. If such a match is found, an alert is created. An \nintrusion prevention system (IPS) is similar to an IDS, except that it actually blocks \npackets in addition to creating alerts. We’ll explore firewalls and IDSs in more detail \nin Section 4.5 and in again Chapter 8.\nCan firewalls and IDSs fully shield your network from all attacks? The answer is \nclearly no, as attackers continually find new attacks for which signatures are not yet \navailable. But firewalls and traditional signature-based IDSs are useful in protecting \nyour network from known attacks.\nFOCUS ON SECURITY"
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:27:0",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 27,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "firewall_ids_ipsec",
+      "text": "TABLE OF CONTENTS xxvii\n8.6 \nSecuring TCP Connections: TLS \n644\n8.6.1 \nThe Big Picture \n646\n8.6.2 \nA More Complete Picture \n649\n8.7 \nNetwork-Layer Security: IPsec and Virtual Private Networks \n651\n8.7.1 \nIPsec and Virtual Private Networks (VPNs) \n651\n8.7.2 \nThe AH and ESP Protocols \n653\n8.7.3 \nSecurity Associations \n653\n8.7.4 \nThe IPsec Datagram \n655\n8.7.5 \nIKE: Key Management in IPsec \n658\n8.8 \nSecuring Wireless LANs and 4G/5G Cellular Networks \n659\n8.8.1 \nAuthentication and Key Agreement in 802.11 Wireless LANs \n659\n8.8.2 \nAuthentication and Key Agreement in 4G/5G Cellular Networks \n664\n8.9 \nOperational Security: Firewalls and Intrusion Detection Systems \n667\n8.9.1 \nFirewalls \n667\n8.9.2 \nIntrusion Detection Systems \n675\n8.10 \nSummary \n679\nHomework Problems and Questions \n680"
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:374:1",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 374,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "firewall_ids_ipsec",
+      "text": "crashing vulnerable hosts with malformed packets, scanning for open TCP/UDP ports on \nservers in your network, and infecting hosts by including malware in the packets. As the \nnetwork administrator, what are you going to do about all those bad guys out there, each \ncapable of sending malicious packets into your network? Two popular defense mechanisms \nto malicious packet attacks are firewalls and intrusion detection systems (IDSs).\nAs a network administrator, you may first try installing a firewall between your \nnetwork and the Internet. (Most access routers today have firewall capability.) \nFirewalls inspect the datagram and segment header fields, denying suspicious data-\ngrams entry into the internal network. For example, a firewall may be configured to"
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:703:1",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 703,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "firewall_ids_ipsec",
+      "text": "is called an intrusion detection system (IDS). A device that filters out suspicious \ntraffic is called an intrusion prevention system (IPS). In this section we study \nboth systems—IDS and IPS—together, since the most interesting technical aspect \nof these systems is how they detect suspicious traffic (and not whether they send \nalerts or drop packets). We will henceforth collectively refer to IDS systems and \nIPS systems as IDS systems.\nAn IDS can be used to detect a wide range of attacks, including network map-\nping (emanating, for example, from nmap), port scans, TCP stack scans, DoS band-\nwidth-flooding attacks, worms and viruses, OS vulnerability attacks, and application \nvulnerability attacks. (See Section 1.6 for a survey of network attacks.) Today,"
+    },
+    {
+      "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:704:0",
+      "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+      "page": 704,
+      "bookTitle": "Computer Networking: A Top-Down Approach (8th Ed.)",
+      "authors": "James F. Kurose & Keith W. Ross",
+      "domain": "Networking",
+      "topic": "firewall_ids_ipsec",
+      "text": "8.9 • OPERATIONAL SECURITY: FIREWALLS AND INTRUSION DETECTION SYSTEMS 677\nIDS systems are broadly classified as either signature-based systems or anomaly- \nbased systems. A signature-based IDS maintains an extensive database of attack \nsignatures. Each signature is a set of rules pertaining to an intrusion activity. A \nsignature may simply be a list of characteristics about a single packet (e.g., source \nand destination port numbers, protocol type, and a specific string of bits in the \npacket payload), or may relate to a series of packets. The signatures are normally \ncreated by skilled network security engineers who research known attacks. An \norganization’s network administrator can customize the signatures or add its own \nto the database."
+    },
+    {
+      "id": "data/Abraham-Silberschatz-Operating-System-Concepts-10th-2018.pdf:440:2",
+      "source": "data/Abraham-Silberschatz-Operating-System-Concepts-10th-2018.pdf",
+      "page": 440,
+      "bookTitle": "Operating System Concepts (10th Ed.)",
+      "authors": "A. Silberschatz, P. B. Galvin & G. Gagne",
+      "domain": "OS & Architecture",
+      "topic": "os_deadlock",
+      "text": "situation any practical system must address. Clearly, we must ensure that\na process can be picked as a victim only a (small) finite number of times.\nThe most common solution is to include the number of rollbacks in the\ncost factor.\n8.9\nSummary\n• Deadlock occurs in a set of processes when every process in the set is\nwaiting for an event that can only be caused by another process in the set.\n• There are four necessary conditions for deadlock: (1) mutual exclusion, (2)\nhold and wait, (3) no preemption, and (4) circular wait. Deadlock is only\npossible when all four conditions are present.\n• Deadlocks can be modeled with resource-allocation graphs, where a cycle\nindicates deadlock.\n• Deadlocks can be prevented by ensuring that one of the four necessary"
+    },
+    {
+      "id": "data/Abraham-Silberschatz-Operating-System-Concepts-10th-2018.pdf:440:3",
+      "source": "data/Abraham-Silberschatz-Operating-System-Concepts-10th-2018.pdf",
+      "page": 440,
+      "bookTitle": "Operating System Concepts (10th Ed.)",
+      "authors": "A. Silberschatz, P. B. Galvin & G. Gagne",
+      "domain": "OS & Architecture",
+      "topic": "os_deadlock",
+      "text": "• Deadlocks can be prevented by ensuring that one of the four necessary\nconditions for deadlock cannot occur. Of the four necessary conditions,\neliminating the circular wait is the only practical approach.\n• Deadlock can be avoided by using the banker’s algorithm, which does\nnot grant resources if doing so would lead the system into an unsafe state\nwhere deadlock would be possible.\n• A deadlock-detection algorithm can evaluate processes and resources on a\nrunning system to determine if a set of processes is in a deadlocked state.\n• If deadlock does occur, a system can attempt to recover from the deadlock\nby either aborting one of the processes in the circular wait or preempting\nresources that have been assigned to a deadlocked process."
+    },
+    {
+      "id": "data/Abraham-Silberschatz-Operating-System-Concepts-10th-2018.pdf:418:2",
+      "source": "data/Abraham-Silberschatz-Operating-System-Concepts-10th-2018.pdf",
+      "page": 418,
+      "bookTitle": "Operating System Concepts (10th Ed.)",
+      "authors": "A. Silberschatz, P. B. Galvin & G. Gagne",
+      "domain": "OS & Architecture",
+      "topic": "os_deadlock",
+      "text": "ditions that characterize deadlock.\n8.3.1\nNecessary Conditions\nA deadlock situation can arise if the following four conditions hold simultane-\nously in a system:\n1. Mutual exclusion. At least one resource must be held in a nonsharable\nmode; that is, only one thread at a time can use the resource. If another\nthread requests that resource, the requesting thread must be delayed until\nthe resource has been released.\n2. Hold and wait. A thread must be holding at least one resource and\nwaiting to acquire additional resources that are currently being held by\nother threads.\n3. No preemption. Resources cannot be preempted; that is, a resource can\nbe released only voluntarily by the thread holding it, after that thread has\ncompleted its task."
+    },
+    {
+      "id": "data/Abraham-Silberschatz-Operating-System-Concepts-10th-2018.pdf:414:2",
+      "source": "data/Abraham-Silberschatz-Operating-System-Concepts-10th-2018.pdf",
+      "page": 414,
+      "bookTitle": "Operating System Concepts (10th Ed.)",
+      "authors": "A. Silberschatz, P. B. Galvin & G. Gagne",
+      "domain": "OS & Architecture",
+      "topic": "os_deadlock",
+      "text": "design deadlock-free programs. Deadlock problems—as well as other liveness\nfailures—are becoming more challenging as demand continues for increased\nconcurrency and parallelism on multicore systems.\nCHAPTER OBJECTIVES\n• Illustrate how deadlock can occur when mutex locks are used.\n• Define the four necessary conditions that characterize deadlock.\n• Identify a deadlock situation in a resource allocation graph.\n• Evaluate the four different approaches for preventing deadlocks.\n• Apply the banker’s algorithm for deadlock avoidance.\n• Apply the deadlock detection algorithm.\n• Evaluate approaches for recovering from deadlock.\n317"
+    },
+    {
+      "id": "data/Abraham-Silberschatz-Operating-System-Concepts-10th-2018.pdf:439:0",
+      "source": "data/Abraham-Silberschatz-Operating-System-Concepts-10th-2018.pdf",
+      "page": 439,
+      "bookTitle": "Operating System Concepts (10th Ed.)",
+      "authors": "A. Silberschatz, P. B. Galvin & G. Gagne",
+      "domain": "OS & Architecture",
+      "topic": "os_deadlock",
+      "text": "342\nChapter 8\nDeadlocks\nare two options for breaking a deadlock. One is simply to abort one or more\nthreads to break the circular wait. The other is to preempt some resources from\none or more of the deadlocked threads.\n8.8.1\nProcess and Thread Termination\nTo eliminate deadlocks by aborting a process or thread, we use one of two\nmethods. In both methods, the system reclaims all resources allocated to the\nterminated processes.\n• Abort all deadlocked processes. This method clearly will break the dead-\nlock cycle, but at great expense. The deadlocked processes may have com-\nputed for a long time, and the results of these partial computations must\nbe discarded and probably will have to be recomputed later.\n• Abort one process at a time until the deadlock cycle is eliminated. This"
+    },
+    {
+      "id": "data/Abraham-Silberschatz-Operating-System-Concepts-10th-2018.pdf:434:1",
+      "source": "data/Abraham-Silberschatz-Operating-System-Concepts-10th-2018.pdf",
+      "page": 434,
+      "bookTitle": "Operating System Concepts (10th Ed.)",
+      "authors": "A. Silberschatz, P. B. Galvin & G. Gagne",
+      "domain": "OS & Architecture",
+      "topic": "os_deadlock",
+      "text": "Furthermore, a request for (0,2,0) by T0 cannot be granted, even though the\nresources are available, since the resulting state is unsafe.\nWe leave it as a programming exercise for students to implement the\nbanker’s algorithm.\n8.7\nDeadlock Detection\nIf a system does not employ either a deadlock-prevention or a deadlock-\navoidance algorithm, then a deadlock situation may occur. In this environment,\nthe system may provide:\n• An algorithm that examines the state of the system to determine whether\na deadlock has occurred\n• An algorithm to recover from the deadlock\nNext, we discuss these two requirements as they pertain to systems with\nonly a single instance of each resource type, as well as to systems with sev-\neral instances of each resource type. At this point, however, we note that a"
+    },
+    {
+      "id": "data/Computer Organization and Architecture 10th - William Stallings.pdf:323:3",
+      "source": "data/Computer Organization and Architecture 10th - William Stallings.pdf",
+      "page": 323,
+      "bookTitle": "Computer Organization and Architecture (10th Ed.)",
+      "authors": "William Stallings",
+      "domain": "OS & Architecture",
+      "topic": "os_virtual_memory",
+      "text": "Page Replacement Algorithm Simulators\nA discussion of page replacement algorithms is beyond the scope of this chap-\nter. A potentially effective technique is least recently used (LRU), the same algo-\nrithm discussed in Chapter 4 for cache replacement. In practice, LRU is difficult \nto implement for a virtual memory paging scheme. Several alternative approaches \nthat seek to approximate the performance of LRU are in use; see Appendix K for \ndetails.\nWith demand paging, it is not necessary to load an entire process into main \nmemory. This fact has a remarkable consequence: It is possible for a process to be \nlarger than all of main memory. One of the most fundamental restrictions in pro-\ngramming has been lifted. Without demand paging, a programmer must be acutely"
+    },
+    {
+      "id": "data/Abraham-Silberschatz-Operating-System-Concepts-10th-2018.pdf:552:1",
+      "source": "data/Abraham-Silberschatz-Operating-System-Concepts-10th-2018.pdf",
+      "page": 552,
+      "bookTitle": "Operating System Concepts (10th Ed.)",
+      "authors": "A. Silberschatz, P. B. Galvin & G. Gagne",
+      "domain": "OS & Architecture",
+      "topic": "os_virtual_memory",
+      "text": "• Linux, Windows, and Solaris manage virtual memory similarly, using\ndemand paging and copy-on-write, among other features. Each system\nalso uses a variation of LRU approximation known as the clock algorithm.\nPractice Exercises\n10.1\nUnder what circumstances do page faults occur? Describe the actions\ntaken by the operating system when a page fault occurs.\n10.2\nAssume that you have a page-reference string for a process with m\nframes (initially all empty). The page-reference string has length p, and\nn distinct page numbers occur in it. Answer these questions for any\npage-replacement algorithms:\na.\nWhat is a lower bound on the number of page faults?\nb.\nWhat is an upper bound on the number of page faults?\n10.3\nConsider the following page-replacement algorithms. Rank these algo-"
+    },
+    {
+      "id": "data/Abraham-Silberschatz-Operating-System-Concepts-10th-2018.pdf:514:1",
+      "source": "data/Abraham-Silberschatz-Operating-System-Concepts-10th-2018.pdf",
+      "page": 514,
+      "bookTitle": "Operating System Concepts (10th Ed.)",
+      "authors": "A. Silberschatz, P. B. Galvin & G. Gagne",
+      "domain": "OS & Architecture",
+      "topic": "os_virtual_memory",
+      "text": "This scheme can significantly reduce the time required to service a page fault,\nsince it reduces I/O time by one-half if the page has not been modified.\nPage replacement is basic to demand paging. It completes the separation\nbetween logical memory and physical memory. With this mechanism, an enor-\nmous virtual memory can be provided for programmers on a smaller physical\nmemory. With no demand paging, logical addresses are mapped into physical\naddresses, and the two sets of addresses can be different. All the pages of a\nprocess still must be in physical memory, however. With demand paging, the\nsize of the logical address space is no longer constrained by physical memory.\nIf we have a process of twenty pages, we can execute it in ten frames simply by"
+    },
+    {
+      "id": "data/Abraham-Silberschatz-Operating-System-Concepts-10th-2018.pdf:527:0",
+      "source": "data/Abraham-Silberschatz-Operating-System-Concepts-10th-2018.pdf",
+      "page": 527,
+      "bookTitle": "Operating System Concepts (10th Ed.)",
+      "authors": "A. Silberschatz, P. B. Galvin & G. Gagne",
+      "domain": "OS & Architecture",
+      "topic": "os_virtual_memory",
+      "text": "416\nChapter 10\nVirtual Memory\nMAJOR AND MINOR PAGE FAULTS\nAs described in Section 10.2.1, a page fault occurs when a page does not\nhave a valid mapping in the address space of a process. Operating systems\ngenerally distinguish between two types of page faults: major and minor\nfaults. (Windows refers to major and minor faults as hard and soft faults,\nrespectively.) A major page fault occurs when a page is referenced and the\npage is not in memory. Servicing a major page fault requires reading the\ndesired page from the backing store into a free frame and updating the page\ntable. Demand paging typically generates an initially high rate of major page\nfaults.\nMinor page faults occur when a process does not have a logical mapping"
+    },
+    {
+      "id": "data/Computer Organization and Architecture 10th - William Stallings.pdf:587:0",
+      "source": "data/Computer Organization and Architecture 10th - William Stallings.pdf",
+      "page": 587,
+      "bookTitle": "Computer Organization and Architecture (10th Ed.)",
+      "authors": "William Stallings",
+      "domain": "OS & Architecture",
+      "topic": "coa_pipeline_cache",
+      "text": "Clock Cycle\nCycle\nIF\nIF \n= Instruction fetch\nRD \n= Read\nMEM \n= Memory access\nWB \n= Write back to register ﬁle\nI-Cache = Instruction cache access\nRF \n= Fetch operand from register\nD-Cache = Data cache access\nITLB \n= Instruction address translation\nIDEC \n= Instruction decode\nIA \n= Compute instruction address\nDA \n= Calculate data virtual address\nDTLB \n= Data address translation\nTC \n= Data cache tag check\nI-Cache\n(a) Detailed R3000 pipeline\n(b) Modiﬁed R3000 pipeline with reduced latencies\nRF\nIDEC\nDA\nDTLB\nITLB\nITLB\nCycle\nI-Cache\nALU\nDTLB D-Cache\nCycle\nCycle\nCycle\nCycle\nRF\nWB\nCycle\n(c) Optimized R3000 pipeline with parallel TLB and cache accesses\nITLB\nCycle\nALU\nD-Cache\nTC\nCycle\nCycle\nCycle\nRF\nWB\nIA\nD-Cache\nWB\nALU OP\nRD\nALU\nMEM\nWB\n1\nϕ\n1\nϕ\n1\nϕ\n1\nϕ\n1\nϕ\n2\nϕ\n2\nϕ\n2\nϕ\n2\nϕ\n2\nϕ"
+    },
+    {
+      "id": "data/Computer Organization and Architecture 10th - William Stallings.pdf:559:0",
+      "source": "data/Computer Organization and Architecture 10th - William Stallings.pdf",
+      "page": 559,
+      "bookTitle": "Computer Organization and Architecture (10th Ed.)",
+      "authors": "William Stallings",
+      "domain": "OS & Architecture",
+      "topic": "coa_pipeline_cache",
+      "text": "535\nCHAPTER\nReduced Instruction \nSet Computers\n15.1 Instruction Execution Characteristics \nOperations\nOperands\nProcedure Calls\nImplications\n15.2 The Use of a Large Register File \nRegister Windows\nGlobal Variables\nLarge Register File versus Cache\n15.3 Compiler-​­Based Register Optimization \n15.4 Reduced Instruction Set Architecture \nWhy CISC\nCharacteristics of Reduced Instruction Set Architectures\nCISC versus RISC Characteristics\n15.5 RISC Pipelining \nPipelining with Regular Instructions\nOptimization of Pipelining\n15.6 MIPS R4000 \nInstruction Set\nInstruction Pipeline\n15.7 SPARC \nSPARC Register Set\nInstruction Set\nInstruction Format\n15.8 RISC versus CISC Controversy \n15.9 Key Terms, Review Questions, and Problems"
+    },
+    {
+      "id": "data/Computer Organization and Architecture 10th - William Stallings.pdf:177:3",
+      "source": "data/Computer Organization and Architecture 10th - William Stallings.pdf",
+      "page": 177,
+      "bookTitle": "Computer Organization and Architecture (10th Ed.)",
+      "authors": "William Stallings",
+      "domain": "OS & Architecture",
+      "topic": "coa_pipeline_cache",
+      "text": "direct mapping\n­high-​­performance computing \n(HPC)\nhit\nhit ratio\ninstruction cache\nL1 cache\nL2 cache\nL3 cache\nline\nlocality\nlogical cache\nmemory hierarchy\nmiss\nmultilevel cache\nphysical address\nphysical cache\nrandom access\nreplacement algorithm\nsecondary memory\nsequential access\n­set-​­associative mapping\nspatial locality\nsplit cache\ntag\ntemporal locality\nunified cache\nvirtual address\nvirtual cache\nwrite back\nwrite through"
+    },
+    {
+      "id": "data/Computer Organization and Architecture 10th - William Stallings.pdf:682:1",
+      "source": "data/Computer Organization and Architecture 10th - William Stallings.pdf",
+      "page": 682,
+      "bookTitle": "Computer Organization and Architecture (10th Ed.)",
+      "authors": "William Stallings",
+      "domain": "OS & Architecture",
+      "topic": "coa_pipeline_cache",
+      "text": "With superscalar organization, increased performance can be achieved by \nincreasing the number of parallel pipelines. Again, there are diminishing returns \nInstruction fetch unit\nIssue logic\nProgram counter\nExecution units and queues\nL1 instruction cache\nL2 cache\n(a) Superscalar\nL1 data cache\nSingle-thread register ﬁle\nInstruction fetch unit\nIssue logic\nExecution units and queues\nL1 instruction cache\nL2 cache\n(b) Simultaneous multithreading\nL1 data cache\nPC 1\nPC n\nRegister 1\nRegisters n\nL1-I\nL1-D\nL2 cache\nCore 1\n(superscalar or SMT)\n(c) Multicore\nL1-I\nL1-D\nCore 2\n(superscalar or SMT)\nL1-I\nL1-D\nCore 3\n(superscalar or SMT)\nL1-I\nL1-D\nCore n\n(superscalar or SMT)\nFigure 18.1  Alternative Chip Organizations"
+    },
+    {
+      "id": "data/Computer Organization and Architecture 10th - William Stallings.pdf:531:1",
+      "source": "data/Computer Organization and Architecture 10th - William Stallings.pdf",
+      "page": 531,
+      "bookTitle": "Computer Organization and Architecture (10th Ed.)",
+      "authors": "William Stallings",
+      "domain": "OS & Architecture",
+      "topic": "coa_pipeline_cache",
+      "text": "resource, data, and control.\nresource hazards A resource hazard occurs when two (or more) instructions \nthat are already in the pipeline need the same resource. The result is that the \ninstructions must be executed in serial rather than parallel for a portion of the \npipeline. A resource hazard is sometime referred to as a structural hazard.\nLet us consider a simple example of a resource hazard. Assume a simplified \n­five-​­stage pipeline, in which each stage takes one clock cycle. Figure 14.15a shows \nthe ideal case, in which a new instruction enters the pipeline each clock cycle. Now \nassume that main memory has a single port and that all instruction fetches and data \nreads and writes must be performed one at a time. Further, ignore the cache. In this"
+    },
+    {
+      "id": "data/Computer Organization and Architecture 10th - William Stallings.pdf:587:1",
+      "source": "data/Computer Organization and Architecture 10th - William Stallings.pdf",
+      "page": 587,
+      "bookTitle": "Computer Organization and Architecture (10th Ed.)",
+      "authors": "William Stallings",
+      "domain": "OS & Architecture",
+      "topic": "coa_pipeline_cache",
+      "text": "WB\nIA\nD-Cache\nWB\nALU OP\nRD\nALU\nMEM\nWB\n1\nϕ\n1\nϕ\n1\nϕ\n1\nϕ\n1\nϕ\n2\nϕ\n2\nϕ\n2\nϕ\n2\nϕ\n2\nϕ\nFigure 15.10  Enhancing the R3000 Pipeline\nTable 15.9  R3000 Pipeline Stages\nPipeline \nStage\nPhase\nFunction\nIF\nf1\nUsing the TLB, translate an instruction virtual address to a physical address \n(after a branching decision).\nIF\nf2\nSend the physical address to the instruction address.\nRD\nf1\nReturn instruction from instruction cache.\nCompare tags and validity of fetched instruction.\nRD\nf2\nDecode instruction.\nRead register file.\nIf branch, calculate branch target address.\nALU\nf1 + f2\nIf ­register-​­to-​­register operation, the arithmetic or logical operation is performed.\nALU\nf1\nIf a branch, decide whether the branch is to be taken or not.\nIf a memory reference (load or store), calculate data virtual address.\nALU\nf2"
+    }
+  ]
+}

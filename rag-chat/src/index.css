@@ -2,39 +2,174 @@
 @tailwind components;
 @tailwind utilities;
 
-.markdown h1, .markdown h2, .markdown h3 {
-    font-weight: bold;
-    margin-top: 1rem;
-    margin-bottom: 0.5rem;
+:root {
+  --bg: #F6F5F0;
+  --surface: #ECEAE2;
+  --surface-elevated: #FAF9F5;
+  --border: #D8D5CB;
+  --ink: #161615;
+  --muted: #57564F;
+  --accent: #1D4ED8;
+  --emerald: #047857;
+  --amber: #B45309;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 15px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-serif-display {
+  font-family: "Instrument Serif", Georgia, serif;
+}
+
+.font-mono-tech {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/* Editorial Markdown Styling */
+.editorial-markdown {
+  color: var(--ink);
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+.editorial-markdown h1,
+.editorial-markdown h2,
+.editorial-markdown h3,
+.editorial-markdown h4 {
+  color: var(--ink);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  margin-top: 1.15rem;
+  margin-bottom: 0.45rem;
+  line-height: 1.35;
+}
+
+.editorial-markdown h2 {
+  font-size: 1.08rem;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.3rem;
+}
+
+.editorial-markdown h3 {
+  font-size: 0.98rem;
+}
+
+.editorial-markdown p {
+  margin: 0.55rem 0;
+}
+
+.editorial-markdown p:first-child {
+  margin-top: 0;
+}
+
+.editorial-markdown ul,
+.editorial-markdown ol {
+  margin: 0.5rem 0 0.75rem 0;
+  padding-left: 1.35rem;
+}
+
+.editorial-markdown ul {
+  list-style-type: disc;
+}
+
+.editorial-markdown ol {
+  list-style-type: decimal;
+}
+
+.editorial-markdown li {
+  margin-bottom: 0.3rem;
+}
+
+.editorial-markdown strong {
+  font-weight: 600;
+  color: #0D0D0C;
+}
+
+.editorial-markdown code {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.82rem;
+  background-color: #E5E2D7;
+  color: #161615;
+  padding: 0.12rem 0.36rem;
+  border-radius: 2px;
+  border: 1px solid #D2CEC2;
+}
+
+.editorial-markdown pre {
+  background-color: #16181D;
+  color: #F0EFEA;
+  padding: 0.85rem 1rem;
+  border-radius: 3px;
+  overflow-x: auto;
+  margin: 0.75rem 0;
+  border: 1px solid #262932;
+}
+
+.editorial-markdown pre code {
+  background-color: transparent;
+  color: #F0EFEA;
+  padding: 0;
+  border: none;
+  font-size: 0.8rem;
+}
+
+.editorial-markdown blockquote {
+  border-left: 2px solid var(--accent);
+  padding-left: 0.85rem;
+  color: var(--muted);
+  margin: 0.75rem 0;
+  font-style: italic;
+}
+
+.editorial-markdown table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.85rem 0;
+  font-size: 0.84rem;
+}
+
+.editorial-markdown th,
+.editorial-markdown td {
+  border: 1px solid var(--border);
+  padding: 0.45rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.editorial-markdown th {
+  background-color: var(--surface);
+  color: var(--ink);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.76rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.editorial-markdown tr:nth-child(even) td {
+  background-color: #F2F0E8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
-  
-  .markdown p {
-    margin: 0.5rem 0;
-  }
-  
-  .markdown code {
-    background-color: #2d2d2d;
-    padding: 0.2rem 0.4rem;
-    border-radius: 4px;
-    font-family: monospace;
-    color: #fcd34d;
-  }
-  
-  .markdown pre {
-    background-color: #2d2d2d;
-    padding: 1rem;
-    border-radius: 6px;
-    overflow-x: auto;
-  }
-  
-  .markdown ul {
-    list-style-type: disc;
-    padding-left: 1.5rem;
-  }
-  
-  .markdown blockquote {
-    border-left: 4px solid #888;
-    padding-left: 1rem;
-    color: #aaa;
-    margin: 1rem 0;
-  }
+}
