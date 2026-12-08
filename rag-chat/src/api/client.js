@@ -119,6 +119,17 @@ export const apiClient = {
   getMe(baseUrl) {
     return requestJson(baseUrl, "/auth/me", { method: "GET" }, 5000);
   },
+  getAuthConfig(baseUrl) {
+    return requestJson(baseUrl, "/auth/config", { method: "GET" }, 4000);
+  },
+  googleLogin(baseUrl, credential) {
+    return requestJson(
+      baseUrl,
+      "/auth/google",
+      { method: "POST", body: JSON.stringify({ credential }) },
+      10000
+    );
+  },
   fetchCorpus(baseUrl) {
     return requestJson(baseUrl, "/corpus", { method: "GET" }, 5000);
   },

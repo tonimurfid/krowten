@@ -73,6 +73,9 @@ class Settings:
     jwt_expire_hours: int = field(
         default_factory=lambda: int(os.getenv("JWT_EXPIRE_HOURS", "24"))
     )
+    google_client_id: str = field(
+        default_factory=lambda: os.getenv("GOOGLE_CLIENT_ID", "").strip()
+    )
 
 
 settings = Settings()

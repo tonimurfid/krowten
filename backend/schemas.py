@@ -195,3 +195,12 @@ class AuthResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
     user: UserOut
+
+
+class GoogleAuthRequest(BaseModel):
+    credential: str = Field(..., min_length=20)
+
+
+class AuthConfigOut(BaseModel):
+    google_enabled: bool
+    google_client_id: str = ""

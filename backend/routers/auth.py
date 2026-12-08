@@ -7,9 +7,17 @@ from typing import Optional
 from fastapi import APIRouter, Depends, Header, HTTPException, status
 from sqlalchemy.orm import Session
 
+from backend.config import settings
 from backend.database import get_db
 from backend.models import User
-from backend.schemas import AuthResponse, UserLogin, UserOut, UserRegister
+from backend.schemas import (
+    AuthConfigOut,
+    AuthResponse,
+    GoogleAuthRequest,
+    UserLogin,
+    UserOut,
+    UserRegister,
+)
 from backend.services import auth_service
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -79,6 +87,39 @@ def post_login(payload: UserLogin, db: Session = Depends(get_db)):
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Incorrect email or password.",
         )
+    token = auth_service.create_access_token(user)
+    return AuthResponse(access_token=token, user=UserOut.model_validate(user))
+
+
+@router.get("/config", response_model=AuthConfigOut)
+def get_auth_config():
+    return AuthConfigOut(
+        google_enabled=bool(settings.google_client_id),
+        google_client_id=settings.google_client_id,
+    )
+
+
+@router.post("/google", response_model=AuthResponse)
+def post_google_login(payload: GoogleAuthRequest, db: Session = Depends(get_db)):
+    if not settings.google_client_id:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Google Sign-In is not configured on this server (missing GOOGLE_CLIENT_ID).",
+        )
+    token_info = auth_service.verify_google_id_token(
+        payload.credential,
+        expected_client_id=settings.google_client_id,
+    )
+    if not token_info:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or unverified Google ID token.",
+        )
+    user = auth_service.upsert_google_user(
+        db=db,
+        email=token_info["email"],
+        name=token_info.get("name") or token_info["email"].split("@")[0],
+    )
     token = auth_service.create_access_token(user)
     return AuthResponse(access_token=token, user=UserOut.model_validate(user))
 

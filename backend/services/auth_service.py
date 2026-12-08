@@ -8,6 +8,8 @@ import hmac
 import json
 import secrets
 import time
+import urllib.parse
+import urllib.request
 from typing import Any, Dict, Optional
 
 from sqlalchemy import select
@@ -128,4 +130,47 @@ def authenticate_user(db: Session, email: str, password: str) -> Optional[User]:
         return None
     if not verify_password(password, user.password_hash):
         return None
+    return user
+
+
+def verify_google_id_token(credential: str, expected_client_id: str) -> Optional[Dict[str, Any]]:
+    """Verify a Google Identity Services ID token against Google's tokeninfo endpoint."""
+    if not expected_client_id or not credential:
+        return None
+    try:
+        query = urllib.parse.urlencode({"id_token": credential})
+        req = urllib.request.Request(
+            f"https://oauth2.googleapis.com/tokeninfo?{query}",
+            headers={"Accept": "application/json"},
+            method="GET",
+        )
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            if resp.status != 200:
+                return None
+            info = json.loads(resp.read().decode("utf-8"))
+        if info.get("aud") != expected_client_id:
+            return None
+        email_verified = info.get("email_verified")
+        if email_verified not in (True, "true", "True"):
+            return None
+        if not info.get("email"):
+            return None
+        return info
+    except Exception:
+        return None
+
+
+def upsert_google_user(db: Session, email: str, name: str) -> User:
+    """Find an existing user by email or create one authenticated via Google OAuth."""
+    existing = get_user_by_email(db, email)
+    if existing:
+        return existing
+    user = User(
+        name=(name or email.split("@")[0]).strip()[:120],
+        email=email.lower(),
+        password_hash=f"google_oauth${secrets.token_hex(24)}",
+    )
+    db.add(user)
+    db.commit()
+    db.refresh(user)
     return user

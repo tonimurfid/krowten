@@ -330,3 +330,42 @@ def test_auth_register_login_me_and_user_conversation_isolation(test_client):
     assert client.get(f"/conversations/{conv_id}", headers=user2_headers).status_code == 404
     assert client.delete(f"/conversations/{conv_id}", headers=user2_headers).status_code == 404
 
+
+def test_google_auth_config_and_token_exchange(test_client, monkeypatch):
+    from backend.config import settings
+    from backend.services import auth_service
+
+    client, _, _ = test_client
+
+    # Without GOOGLE_CLIENT_ID configured -> 503 and google_enabled=False
+    monkeypatch.setattr(settings, "google_client_id", "")
+    cfg = client.get("/auth/config")
+    assert cfg.status_code == 200
+    assert cfg.json()["google_enabled"] is False
+    assert client.post("/auth/google", json={"credential": "x" * 32}).status_code == 503
+
+    # With GOOGLE_CLIENT_ID configured and valid verified Google token -> 200 + JWT + User
+    monkeypatch.setattr(settings, "google_client_id", "mock-google-client-id.apps.googleusercontent.com")
+    monkeypatch.setattr(
+        auth_service,
+        "verify_google_id_token",
+        lambda cred, expected_client_id: (
+            {"email": "tonii.google@gmail.com", "name": "Fatoni Google", "email_verified": "true"}
+            if cred == "valid-google-id-token-payload"
+            else None
+        ),
+    )
+
+    assert client.post("/auth/google", json={"credential": "bad-google-token-value-12345"}).status_code == 401
+
+    ok_resp = client.post("/auth/google", json={"credential": "valid-google-id-token-payload"})
+    assert ok_resp.status_code == 200
+    body = ok_resp.json()
+    assert body["user"]["email"] == "tonii.google@gmail.com"
+    assert body["token_type"] == "bearer"
+
+    me = client.get("/auth/me", headers={"Authorization": f"Bearer {body['access_token']}"})
+    assert me.status_code == 200
+    assert me.json()["email"] == "tonii.google@gmail.com"
+
+

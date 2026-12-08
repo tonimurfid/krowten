@@ -21,6 +21,8 @@ jest.mock("./api/client", () => ({
     register: jest.fn(),
     login: jest.fn(),
     getMe: jest.fn(),
+    getAuthConfig: jest.fn().mockResolvedValue({ google_enabled: false, google_client_id: "" }),
+    googleLogin: jest.fn(),
     listConversations: jest.fn(),
     createConversation: jest.fn(),
     getConversation: jest.fn(),

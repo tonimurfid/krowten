@@ -71,6 +71,7 @@ export default function App() {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
+  const [googleConfig, setGoogleConfig] = useState({ google_enabled: false, google_client_id: "" });
   const [inspectedMessageId, setInspectedMessageId] = useState(null);
   const [copiedMessageId, setCopiedMessageId] = useState(null);
 
@@ -90,6 +91,13 @@ export default function App() {
         const health = await apiClient.checkHealth(targetBaseUrl);
         setHealthInfo(health);
         setConnectionStatus("connected");
+
+        try {
+          const authCfg = await apiClient.getAuthConfig(targetBaseUrl);
+          if (authCfg) setGoogleConfig(authCfg);
+        } catch (_cfgErr) {
+          setGoogleConfig({ google_enabled: false, google_client_id: "" });
+        }
 
         if (getAuthToken()) {
           try {
@@ -386,6 +394,14 @@ export default function App() {
 
   const handleRegister = async ({ name, email, password }) => {
     const res = await apiClient.register(apiBaseUrl, { name, email, password });
+    saveAuthToken(res.access_token);
+    setCurrentUser(res.user);
+    setInspectedMessageId(null);
+    await loadWorkspace(apiBaseUrl);
+  };
+
+  const handleGoogleLogin = async (credential) => {
+    const res = await apiClient.googleLogin(apiBaseUrl, credential);
     saveAuthToken(res.access_token);
     setCurrentUser(res.user);
     setInspectedMessageId(null);
@@ -744,6 +760,8 @@ export default function App() {
         onClose={() => setIsAuthOpen(false)}
         onLogin={handleLogin}
         onRegister={handleRegister}
+        onGoogleLogin={handleGoogleLogin}
+        googleConfig={googleConfig}
       />
     </div>
   );
