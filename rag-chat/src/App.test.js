@@ -94,7 +94,7 @@ test("loads conversation history, displays messages, and opens Sources drawer", 
   expect(screen.getByText(/The client sends a SYN segment/i)).toBeInTheDocument();
 });
 
-test("creates a new conversation and submits a message to the backend", async () => {
+test("does not create empty spam chats on repeated New chat clicks and creates on first message", async () => {
   const newConv = { id: "conv-2", title: "New conversation", message_count: 0 };
   apiClient.createConversation.mockResolvedValue(newConv);
   apiClient.sendMessage.mockResolvedValue({
@@ -112,13 +112,17 @@ test("creates a new conversation and submits a message to the backend", async ()
   render(<App />);
   await screen.findByText("Connected");
 
-  fireEvent.click(screen.getByRole("button", { name: /New chat/i }));
-  await waitFor(() => expect(apiClient.createConversation).toHaveBeenCalledTimes(1));
+  // Clicking New chat multiple times must NOT spam POST /conversations
+  const newChatBtn = screen.getByRole("button", { name: /New chat/i });
+  fireEvent.click(newChatBtn);
+  fireEvent.click(newChatBtn);
+  expect(apiClient.createConversation).not.toHaveBeenCalled();
 
   const input = screen.getByLabelText(/Ask a follow-up question/i);
   fireEvent.change(input, { target: { value: "Explain OSPF" } });
   fireEvent.submit(input.closest("form"));
 
+  await waitFor(() => expect(apiClient.createConversation).toHaveBeenCalledTimes(1));
   expect(await screen.findByText(/OSPF is an intra-AS link-state routing protocol/i)).toBeInTheDocument();
 });
 

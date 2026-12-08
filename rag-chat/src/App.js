@@ -64,7 +64,6 @@ export default function App() {
 
   const [input, setInput] = useState("");
   const [isLoadingConversations, setIsLoadingConversations] = useState(false);
-  const [isCreatingChat, setIsCreatingChat] = useState(false);
   const [isSending, setIsSending] = useState(false);
   const [errorState, setErrorState] = useState(null); // { message, retryQuery }
 
@@ -150,39 +149,19 @@ export default function App() {
     }
   };
 
-  const handleNewChat = async () => {
+  const handleNewChat = () => {
     setErrorState(null);
     setInspectedMessageId(null);
 
-    if (connectionStatus !== "connected") {
-      const localId = `offline-${Date.now()}`;
-      const localConv = {
-        id: localId,
-        title: "Offline session",
-        message_count: 0,
-      };
-      setConversations((prev) => [localConv, ...prev]);
-      setActiveConversationId(localId);
-      setMessages([]);
+    // Reuse an existing empty draft instead of creating duplicate empty conversations
+    if (activeConversationId === null && messages.length === 0) {
       if (composerRef.current) composerRef.current.focus();
       return;
     }
 
-    setIsCreatingChat(true);
-    try {
-      const created = await apiClient.createConversation(apiBaseUrl, "New conversation");
-      setConversations((prev) => [created, ...prev]);
-      setActiveConversationId(created.id);
-      setMessages([]);
-      if (composerRef.current) composerRef.current.focus();
-    } catch (err) {
-      setErrorState({
-        message: err.message || "Could not create a new conversation.",
-        retryQuery: null,
-      });
-    } finally {
-      setIsCreatingChat(false);
-    }
+    setActiveConversationId(null);
+    setMessages([]);
+    if (composerRef.current) composerRef.current.focus();
   };
 
   const handleRenameConversation = async (conversationId, newTitle) => {
@@ -460,7 +439,7 @@ export default function App() {
         onSignOut={handleSignOut}
         isMobileOpen={isMobileSidebarOpen}
         onCloseMobile={() => setIsMobileSidebarOpen(false)}
-        isCreating={isCreatingChat}
+        isCreating={false}
       />
 
       <div className="flex-1 flex flex-col min-w-0 h-full">
