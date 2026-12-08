@@ -29,6 +29,11 @@ rag-chat/node_modules/
 rag-chat/build/
 .npm
 
+# Local tooling & test coverage
+anti-slop/
+coverage/
+rag-chat/coverage/
+
 # OS / Editor
 .DS_Store
 Thumbs.db

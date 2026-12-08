@@ -27,6 +27,11 @@ logger = logging.getLogger("krowten.server")
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     init_db()
+    if settings.jwt_secret == "krowten-local-dev-jwt-secret-change-in-prod":
+        logger.warning(
+            "Security notice: JWT_SECRET is using the default local-dev placeholder. "
+            "Set a strong random JWT_SECRET in .env before production deployment."
+        )
     yield
 
 
@@ -39,6 +44,16 @@ app = FastAPI(
     version=settings.app_version,
     lifespan=lifespan,
 )
+
+
+@app.middleware("http")
+async def add_security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+    return response
 
 app.add_middleware(
     CORSMiddleware,

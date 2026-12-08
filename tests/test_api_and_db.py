@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import sessionmaker
 
 from backend.database import Base, _build_engine, get_db, init_db
-from backend.services import rag_service
+from backend.services import auth_service, rag_service
 import server
 
 
@@ -32,6 +32,7 @@ def test_client(tmp_path, monkeypatch):
 
     server.app.dependency_overrides[get_db] = _override_get_db
     rag_service.reset_runtime_caches()
+    auth_service.reset_auth_rate_limits()
 
     # Deterministic mocked vector DB and LLM for fast, reliable automated tests
     class MockVectorDB:
@@ -607,6 +608,35 @@ def test_full_corpus_sqlite_fts5_retrieval(tmp_path):
         real_hits = rag_service._retrieve_from_chroma_fts("IEEE 802.11 CSMA CA hidden terminal RTS CTS", top_k=10)
         assert len(real_hits) >= 5
         assert any("802.11" in d["page_content"] or "hidden terminal" in d["page_content"].lower() for d, _ in real_hits)
+
+
+def test_security_headers_jwt_alg_guard_and_auth_rate_limit(test_client, monkeypatch):
+    import base64
+    import json
+
+    client, _, _ = test_client
+
+    # 1. Verify defense-in-depth HTTP security headers
+    resp = client.get("/health")
+    assert resp.status_code == 200
+    assert resp.headers.get("X-Content-Type-Options") == "nosniff"
+    assert resp.headers.get("X-Frame-Options") == "DENY"
+    assert resp.headers.get("Referrer-Policy") == "strict-origin-when-cross-origin"
+    assert "camera=()" in (resp.headers.get("Permissions-Policy") or "")
+
+    # 2. Verify JWT rejects alg=none header confusion
+    header = base64.urlsafe_b64encode(json.dumps({"alg": "none", "typ": "JWT"}).encode()).rstrip(b"=").decode()
+    payload = base64.urlsafe_b64encode(json.dumps({"sub": "u1", "exp": 9999999999}).encode()).rstrip(b"=").decode()
+    assert auth_service.decode_access_token(f"{header}.{payload}.") is None
+
+    # 3. Verify auth brute-force rate limiter triggers 429
+    monkeypatch.setattr(auth_service, "_AUTH_RATE_LIMIT_MAX", 3)
+    for _ in range(3):
+        r = client.post("/auth/login", json={"email": "nobody@example.com", "password": "wrongpassword"})
+        assert r.status_code == 401
+    blocked = client.post("/auth/login", json={"email": "nobody@example.com", "password": "wrongpassword"})
+    assert blocked.status_code == 429
+
 
 
 

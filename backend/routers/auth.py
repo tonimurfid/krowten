@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Optional
 
-from fastapi import APIRouter, Depends, Header, HTTPException, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
 from sqlalchemy.orm import Session
 
 from backend.config import settings
@@ -60,8 +60,18 @@ def require_current_user(user: Optional[User] = Depends(get_optional_current_use
     return user
 
 
+def _enforce_auth_rate_limit(request: Request) -> None:
+    client_ip = request.client.host if request.client else "127.0.0.1"
+    if not auth_service.check_auth_rate_limit(client_ip):
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Too many authentication attempts. Please wait a few minutes and try again.",
+        )
+
+
 @router.post("/register", response_model=AuthResponse, status_code=status.HTTP_201_CREATED)
-def post_register(payload: UserRegister, db: Session = Depends(get_db)):
+def post_register(payload: UserRegister, request: Request, db: Session = Depends(get_db)):
+    _enforce_auth_rate_limit(request)
     existing = auth_service.get_user_by_email(db, payload.email)
     if existing:
         raise HTTPException(
@@ -80,7 +90,8 @@ def post_register(payload: UserRegister, db: Session = Depends(get_db)):
 
 
 @router.post("/login", response_model=AuthResponse)
-def post_login(payload: UserLogin, db: Session = Depends(get_db)):
+def post_login(payload: UserLogin, request: Request, db: Session = Depends(get_db)):
+    _enforce_auth_rate_limit(request)
     user = auth_service.authenticate_user(db, payload.email, payload.password)
     if not user:
         raise HTTPException(
@@ -100,7 +111,8 @@ def get_auth_config():
 
 
 @router.post("/google", response_model=AuthResponse)
-def post_google_login(payload: GoogleAuthRequest, db: Session = Depends(get_db)):
+def post_google_login(payload: GoogleAuthRequest, request: Request, db: Session = Depends(get_db)):
+    _enforce_auth_rate_limit(request)
     if not settings.google_client_id:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,

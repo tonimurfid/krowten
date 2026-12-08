@@ -19,6 +19,27 @@ from backend.config import settings
 from backend.models import User
 
 _PBKDF2_ITERATIONS = 200_000
+_AUTH_RATE_LIMIT_HITS: Dict[str, list] = {}
+_AUTH_RATE_LIMIT_MAX = 25
+_AUTH_RATE_LIMIT_WINDOW_SEC = 300
+
+
+def reset_auth_rate_limits() -> None:
+    """Clear auth rate-limit windows (used in automated tests)."""
+    _AUTH_RATE_LIMIT_HITS.clear()
+
+
+def check_auth_rate_limit(client_ip: str) -> bool:
+    """Sliding-window brute-force guard for auth endpoints."""
+    now = time.time()
+    window_start = now - _AUTH_RATE_LIMIT_WINDOW_SEC
+    hits = [ts for ts in _AUTH_RATE_LIMIT_HITS.get(client_ip, []) if ts >= window_start]
+    if len(hits) >= _AUTH_RATE_LIMIT_MAX:
+        _AUTH_RATE_LIMIT_HITS[client_ip] = hits
+        return False
+    hits.append(now)
+    _AUTH_RATE_LIMIT_HITS[client_ip] = hits
+    return True
 
 
 def hash_password(password: str) -> str:
@@ -86,6 +107,10 @@ def decode_access_token(token: str) -> Optional[Dict[str, Any]]:
         if len(parts) != 3:
             return None
         header_b64, payload_b64, sig_b64 = parts
+        header = json.loads(_b64url_decode(header_b64).decode("utf-8"))
+        if header.get("alg") != "HS256" or header.get("typ") != "JWT":
+            return None
+
         signing_input = f"{header_b64}.{payload_b64}".encode("ascii")
         expected_sig = hmac.new(
             settings.jwt_secret.encode("utf-8"),
@@ -149,6 +174,12 @@ def verify_google_id_token(credential: str, expected_client_id: str) -> Optional
                 return None
             info = json.loads(resp.read().decode("utf-8"))
         if info.get("aud") != expected_client_id:
+            return None
+        iss = info.get("iss")
+        if iss and iss not in ("accounts.google.com", "https://accounts.google.com"):
+            return None
+        exp = info.get("exp")
+        if exp is not None and int(exp) < int(time.time()):
             return None
         email_verified = info.get("email_verified")
         if email_verified not in (True, "true", "True"):

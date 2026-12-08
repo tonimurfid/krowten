@@ -1,0 +1,28 @@
+# Secrets & local state
+.env
+.env.*
+!.env.example
+*.db
+*.db-journal
+*.sqlite3
+
+# Large binary data & runtime stores (chroma is mounted via compose volume)
+data/
+chroma/
+
+# Frontend & local tooling
+rag-chat/node_modules/
+rag-chat/build/
+anti-slop/
+
+# Git, caches & tests
+.git/
+.github/
+.pytest_cache/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.log
+docs/
+tests/

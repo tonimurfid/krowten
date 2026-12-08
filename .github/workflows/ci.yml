@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  backend-tests:
+    name: Backend (FastAPI + SQLite + RAG)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install backend test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install fastapi uvicorn pydantic sqlalchemy python-dotenv openai pytest httpx
+
+      - name: Run pytest suite
+        run: pytest -v test_rag.py tests/test_api_and_db.py
+
+  frontend-tests-and-build:
+    name: Frontend (React + Jest + Build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rag-chat
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 18
+        uses: actions/setup-node@v4
+        with:
+          node-version: "18"
+          cache: npm
+          cache-dependency-path: rag-chat/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps
+
+      - name: Run Jest tests
+        env:
+          CI: "true"
+        run: npm test -- --watchAll=false
+
+      - name: Build production bundle
+        env:
+          CI: "true"
+        run: npm run build
