@@ -79,8 +79,13 @@ def list_conversations(db: Session, session_id: str) -> List[ConversationSummary
     ]
 
 
-def create_conversation(db: Session, session_id: str, title: str = "New conversation") -> ConversationSummaryOut:
-    conv = Conversation(session_id=session_id, title=title)
+def create_conversation(
+    db: Session,
+    session_id: str,
+    title: str = "New conversation",
+    user_id: Optional[str] = None,
+) -> ConversationSummaryOut:
+    conv = Conversation(session_id=session_id, user_id=user_id, title=title)
     db.add(conv)
     db.commit()
     db.refresh(conv)

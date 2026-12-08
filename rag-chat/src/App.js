@@ -4,6 +4,7 @@ import MarkdownRenderer from "./MarkdownRenderer";
 import Sidebar from "./components/Sidebar";
 import SourcesDrawer from "./components/SourcesDrawer";
 import SettingsModal from "./components/SettingsModal";
+import AuthModal from "./components/AuthModal";
 import {
   ArrowUpIcon,
   CheckIcon,
@@ -15,10 +16,12 @@ import {
 } from "./components/Icons";
 import {
   apiClient,
+  getAuthToken,
   getDefaultApiBaseUrl,
   getOrCreateSessionId,
   resetSessionId,
   saveApiBaseUrl,
+  saveAuthToken,
 } from "./api/client";
 import { runClientSideRag } from "./utils/localRagEngine";
 
@@ -67,6 +70,8 @@ export default function App() {
 
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [isAuthOpen, setIsAuthOpen] = useState(false);
+  const [currentUser, setCurrentUser] = useState(null);
   const [inspectedMessageId, setInspectedMessageId] = useState(null);
   const [copiedMessageId, setCopiedMessageId] = useState(null);
 
@@ -86,6 +91,18 @@ export default function App() {
         const health = await apiClient.checkHealth(targetBaseUrl);
         setHealthInfo(health);
         setConnectionStatus("connected");
+
+        if (getAuthToken()) {
+          try {
+            const me = await apiClient.getMe(targetBaseUrl);
+            setCurrentUser(me);
+          } catch (_authErr) {
+            saveAuthToken(null);
+            setCurrentUser(null);
+          }
+        } else {
+          setCurrentUser(null);
+        }
 
         const convList = await apiClient.listConversations(targetBaseUrl);
         setConversations(convList);
@@ -380,6 +397,29 @@ export default function App() {
     loadWorkspace(apiBaseUrl);
   };
 
+  const handleLogin = async ({ email, password }) => {
+    const res = await apiClient.login(apiBaseUrl, { email, password });
+    saveAuthToken(res.access_token);
+    setCurrentUser(res.user);
+    setInspectedMessageId(null);
+    await loadWorkspace(apiBaseUrl);
+  };
+
+  const handleRegister = async ({ name, email, password }) => {
+    const res = await apiClient.register(apiBaseUrl, { name, email, password });
+    saveAuthToken(res.access_token);
+    setCurrentUser(res.user);
+    setInspectedMessageId(null);
+    await loadWorkspace(apiBaseUrl);
+  };
+
+  const handleSignOut = () => {
+    saveAuthToken(null);
+    setCurrentUser(null);
+    setInspectedMessageId(null);
+    loadWorkspace(apiBaseUrl);
+  };
+
   const statusMeta =
     connectionStatus === "connected"
       ? {
@@ -415,6 +455,9 @@ export default function App() {
         onRenameConversation={handleRenameConversation}
         onDeleteConversation={handleDeleteConversation}
         onOpenSettings={() => setIsSettingsOpen(true)}
+        currentUser={currentUser}
+        onOpenAuth={() => setIsAuthOpen(true)}
+        onSignOut={handleSignOut}
         isMobileOpen={isMobileSidebarOpen}
         onCloseMobile={() => setIsMobileSidebarOpen(false)}
         isCreating={isCreatingChat}
@@ -715,6 +758,13 @@ export default function App() {
         sessionId={sessionId}
         onResetSession={handleResetSession}
         onRetryConnection={() => loadWorkspace(apiBaseUrl)}
+      />
+
+      <AuthModal
+        isOpen={isAuthOpen}
+        onClose={() => setIsAuthOpen(false)}
+        onLogin={handleLogin}
+        onRegister={handleRegister}
       />
     </div>
   );

@@ -14,8 +14,13 @@ jest.mock("./api/client", () => ({
   saveApiBaseUrl: (u) => u,
   getOrCreateSessionId: () => "test-session-01",
   resetSessionId: () => "test-session-02",
+  getAuthToken: () => null,
+  saveAuthToken: jest.fn(),
   apiClient: {
     checkHealth: jest.fn(),
+    register: jest.fn(),
+    login: jest.fn(),
+    getMe: jest.fn(),
     listConversations: jest.fn(),
     createConversation: jest.fn(),
     getConversation: jest.fn(),
@@ -143,4 +148,33 @@ test("shows explicit offline banner and retry button when backend is unreachable
   render(<App />);
   expect(await screen.findByText(/Backend unavailable/i)).toBeInTheDocument();
   expect(screen.getByRole("button", { name: /Retry connection/i })).toBeInTheDocument();
+});
+
+test("opens Sign in / Register modal and signs in with Gmail", async () => {
+  apiClient.login.mockResolvedValue({
+    access_token: "fake-jwt-token",
+    token_type: "bearer",
+    user: { id: "u-1", name: "Fatoni", email: "fatoni@gmail.com" },
+  });
+
+  render(<App />);
+  await screen.findByText("Connected");
+
+  fireEvent.click(screen.getByRole("button", { name: /Sign in \/ Register/i }));
+  expect(await screen.findByText(/Sign in to krowten\./i)).toBeInTheDocument();
+
+  fireEvent.change(screen.getByLabelText(/Email address/i), {
+    target: { value: "fatoni@gmail.com" },
+  });
+  fireEvent.change(screen.getByLabelText(/^Password$/i), {
+    target: { value: "securepassword123" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: /Sign in with Email/i }));
+
+  await waitFor(() =>
+    expect(apiClient.login).toHaveBeenCalledWith("http://127.0.0.1:8000", {
+      email: "fatoni@gmail.com",
+      password: "securepassword123",
+    })
+  );
 });

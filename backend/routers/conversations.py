@@ -10,6 +10,8 @@ from sqlalchemy.orm import Session
 
 from backend.config import settings
 from backend.database import get_db
+from backend.models import User
+from backend.routers.auth import get_optional_current_user
 from backend.schemas import (
     ConversationCreate,
     ConversationDetailOut,
@@ -27,7 +29,13 @@ router = APIRouter(prefix="/conversations", tags=["conversations"])
 _SESSION_RE = re.compile(r"^[a-zA-Z0-9_-]{4,128}$")
 
 
-def resolve_session_id(x_session_id: Optional[str] = Header(default=None, alias="X-Session-Id")) -> str:
+def resolve_session_id(
+    x_session_id: Optional[str] = Header(default=None, alias="X-Session-Id"),
+    current_user: Optional[User] = Depends(get_optional_current_user),
+) -> str:
+    """Scope ownership to authenticated user (`user:<id>`) or fallback to validated X-Session-Id."""
+    if current_user is not None:
+        return f"user:{current_user.id}"
     if not x_session_id:
         return settings.default_session_id
     cleaned = x_session_id.strip()
@@ -52,8 +60,14 @@ def post_conversation(
     payload: ConversationCreate,
     db: Session = Depends(get_db),
     session_id: str = Depends(resolve_session_id),
+    current_user: Optional[User] = Depends(get_optional_current_user),
 ):
-    return conversation_service.create_conversation(db, session_id, title=payload.title or "New conversation")
+    return conversation_service.create_conversation(
+        db,
+        session_id,
+        title=payload.title or "New conversation",
+        user_id=current_user.id if current_user else None,
+    )
 
 
 @router.get("/{conversation_id}", response_model=ConversationDetailOut)

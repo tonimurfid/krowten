@@ -16,7 +16,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from backend.config import settings
 from backend.database import init_db
-from backend.routers import conversations, feedback, health
+from backend.routers import auth, conversations, feedback, health
 from backend.schemas import QueryRequest
 from backend.services import rag_service
 
@@ -49,6 +49,7 @@ app.add_middleware(
 )
 
 app.include_router(health.router)
+app.include_router(auth.router)
 app.include_router(conversations.router)
 app.include_router(feedback.router)
 

@@ -267,3 +267,66 @@ def test_llm_failure_gracefully_returns_deterministic_fallback(test_client, monk
     assistant_msg = resp.json()["assistant_message"]
     assert assistant_msg["telemetry"]["generation_mode"] == "deterministic_fallback"
     assert "Grounded textbook summary" in assistant_msg["content"]
+
+
+def test_auth_register_login_me_and_user_conversation_isolation(test_client):
+    client, _, _ = test_client
+
+    # Register user 1 (Gmail)
+    reg1 = client.post(
+        "/auth/register",
+        json={"name": "Fatoni", "email": "fatoni@gmail.com", "password": "securepassword123"},
+    )
+    assert reg1.status_code == 201
+    token1 = reg1.json()["access_token"]
+    assert reg1.json()["user"]["email"] == "fatoni@gmail.com"
+
+    # Duplicate email rejected with 409 Conflict
+    dup = client.post(
+        "/auth/register",
+        json={"name": "Fatoni Duplicate", "email": "FATONI@gmail.com", "password": "securepassword123"},
+    )
+    assert dup.status_code == 409
+
+    # Wrong password rejected with 401
+    bad_login = client.post(
+        "/auth/login",
+        json={"email": "fatoni@gmail.com", "password": "wrongpassword"},
+    )
+    assert bad_login.status_code == 401
+
+    # Valid login returns Bearer JWT
+    good_login = client.post(
+        "/auth/login",
+        json={"email": "fatoni@gmail.com", "password": "securepassword123"},
+    )
+    assert good_login.status_code == 200
+    assert good_login.json()["token_type"] == "bearer"
+
+    # /auth/me requires valid JWT
+    assert client.get("/auth/me").status_code == 401
+    assert client.get("/auth/me", headers={"Authorization": "Bearer invalid.jwt.token"}).status_code == 401
+    me_resp = client.get("/auth/me", headers={"Authorization": f"Bearer {token1}"})
+    assert me_resp.status_code == 200
+    assert me_resp.json()["email"] == "fatoni@gmail.com"
+
+    # User 1 creates private conversation
+    user1_headers = {"Authorization": f"Bearer {token1}"}
+    conv_id = client.post(
+        "/conversations",
+        json={"title": "Fatoni private TCP notes"},
+        headers=user1_headers,
+    ).json()["id"]
+
+    # Register user 2 and verify strict isolation
+    reg2 = client.post(
+        "/auth/register",
+        json={"name": "Other Student", "email": "student2@gmail.com", "password": "otherpassword123"},
+    )
+    assert reg2.status_code == 201
+    user2_headers = {"Authorization": f"Bearer {reg2.json()['access_token']}"}
+
+    assert client.get("/conversations", headers=user2_headers).json() == []
+    assert client.get(f"/conversations/{conv_id}", headers=user2_headers).status_code == 404
+    assert client.delete(f"/conversations/{conv_id}", headers=user2_headers).status_code == 404
+

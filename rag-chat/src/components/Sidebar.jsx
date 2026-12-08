@@ -9,6 +9,9 @@ export default function Sidebar({
   onRenameConversation,
   onDeleteConversation,
   onOpenSettings,
+  currentUser,
+  onOpenAuth,
+  onSignOut,
   isMobileOpen,
   onCloseMobile,
   isCreating,
@@ -197,7 +200,39 @@ export default function Sidebar({
         )}
       </nav>
 
-      <div className="p-3 border-t border-[#DCE1DC]">
+      <div className="p-3 border-t border-[#DCE1DC] space-y-1.5">
+        {currentUser ? (
+          <div className="px-3 py-2 rounded-lg bg-[#E8EEE7]/70 border border-[#DCE1DC]">
+            <div className="text-xs font-semibold text-[#1B211E] truncate">
+              {currentUser.name}
+            </div>
+            <div className="text-[11px] text-[#4E5953] truncate">
+              {currentUser.email}
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                onSignOut();
+                onCloseMobile();
+              }}
+              className="mt-1.5 min-h-[36px] text-xs font-medium text-[#B42318] hover:underline"
+            >
+              Sign out
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => {
+              onOpenAuth();
+              onCloseMobile();
+            }}
+            className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-[#737E78] bg-white text-center text-sm font-medium text-[#1B211E] hover:bg-[#E8EEE7] transition-colors"
+          >
+            Sign in / Register
+          </button>
+        )}
+
         <button
           type="button"
           onClick={() => {

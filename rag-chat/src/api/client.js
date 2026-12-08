@@ -1,5 +1,20 @@
 const SESSION_STORAGE_KEY = "krowten_session_id";
 const API_BASE_STORAGE_KEY = "krowten_api_base_url";
+const AUTH_TOKEN_STORAGE_KEY = "krowten_auth_token";
+
+export function getAuthToken() {
+  if (typeof window === "undefined") return null;
+  return window.localStorage.getItem(AUTH_TOKEN_STORAGE_KEY);
+}
+
+export function saveAuthToken(token) {
+  if (typeof window === "undefined") return;
+  if (token) {
+    window.localStorage.setItem(AUTH_TOKEN_STORAGE_KEY, token);
+  } else {
+    window.localStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
+  }
+}
 
 export function getDefaultApiBaseUrl() {
   if (typeof window !== "undefined") {
@@ -41,8 +56,11 @@ export function resetSessionId() {
 
 async function requestJson(baseUrl, path, options = {}, timeoutMs = 25000) {
   const sessionId = getOrCreateSessionId();
+  const token = getAuthToken();
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+  const authHeaders = token ? { Authorization: `Bearer ${token}` } : {};
 
   try {
     const resp = await fetch(`${baseUrl}${path}`, {
@@ -50,6 +68,7 @@ async function requestJson(baseUrl, path, options = {}, timeoutMs = 25000) {
       headers: {
         "Content-Type": "application/json",
         "X-Session-Id": sessionId,
+        ...authHeaders,
         ...(options.headers || {}),
       },
       signal: controller.signal,
@@ -80,6 +99,25 @@ async function requestJson(baseUrl, path, options = {}, timeoutMs = 25000) {
 export const apiClient = {
   checkHealth(baseUrl) {
     return requestJson(baseUrl, "/health", { method: "GET" }, 3500);
+  },
+  register(baseUrl, { name, email, password }) {
+    return requestJson(
+      baseUrl,
+      "/auth/register",
+      { method: "POST", body: JSON.stringify({ name, email, password }) },
+      8000
+    );
+  },
+  login(baseUrl, { email, password }) {
+    return requestJson(
+      baseUrl,
+      "/auth/login",
+      { method: "POST", body: JSON.stringify({ email, password }) },
+      8000
+    );
+  },
+  getMe(baseUrl) {
+    return requestJson(baseUrl, "/auth/me", { method: "GET" }, 5000);
   },
   fetchCorpus(baseUrl) {
     return requestJson(baseUrl, "/corpus", { method: "GET" }, 5000);

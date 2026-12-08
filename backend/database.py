@@ -33,10 +33,22 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine, futu
 
 
 def init_db(target_engine=None) -> None:
-    """Create all relational tables if they do not yet exist."""
+    """Create all relational tables and apply lightweight additive SQLite migrations."""
     import backend.models  # noqa: F401 - register ORM models before create_all
+    from sqlalchemy import inspect, text
 
-    Base.metadata.create_all(bind=target_engine or engine)
+    eng = target_engine or engine
+    Base.metadata.create_all(bind=eng)
+
+    # Add user_id column cleanly if an existing local SQLite DB was created before auth was added
+    if str(eng.url).startswith("sqlite"):
+        inspector = inspect(eng)
+        if "conversations" in inspector.get_table_names():
+            col_names = {c["name"] for c in inspector.get_columns("conversations")}
+            if "user_id" not in col_names:
+                with eng.begin() as conn:
+                    conn.execute(text("ALTER TABLE conversations ADD COLUMN user_id VARCHAR(36)"))
+                    conn.execute(text("CREATE INDEX IF NOT EXISTS ix_conversations_user_id ON conversations (user_id)"))
 
 
 def get_db() -> Generator[Session, None, None]:

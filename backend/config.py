@@ -67,6 +67,12 @@ class Settings:
     )
     cache_ttl_sec: int = field(default_factory=lambda: int(os.getenv("CACHE_TTL_SEC", "600")))
     default_session_id: str = "default-local-session"
+    jwt_secret: str = field(
+        default_factory=lambda: os.getenv("JWT_SECRET", "krowten-local-dev-jwt-secret-change-in-prod")
+    )
+    jwt_expire_hours: int = field(
+        default_factory=lambda: int(os.getenv("JWT_EXPIRE_HOURS", "24"))
+    )
 
 
 settings = Settings()
