@@ -39,14 +39,17 @@ Student question: {question}
 """
 
 _FOLLOWUP_PATTERNS = re.compile(
-    r"\b(indonesia|indonesian|bahasa|terjemah|translate|simpler|simple|ringkas|pendek|detail|"
-    r"contoh|example|elaborate|explain it|explain that|jelaskan lagi|maksudnya|kenapa|why|how so)\b",
+    r"(\b(indonesia|indonesian|bahasa|terjemah|translate|simpler|simple|ringkas|pendek|detail|"
+    r"contoh|example|elaborate|explain it|explain that|jelaskan lagi|maksudnya|kenapa|why|how so|"
+    r"tapi|terus|lalu|kalau|kalo|gimana|bagaimana dengan|what about|how about|pros|cons|"
+    r"advantage|advantages|disadvantage|disadvantages|limitation|limitations|kelebihan|kekurangan|"
+    r"dampak|fungsi|beda|perbandingan|bandingkan)\b|\w+nya\b)",
     re.IGNORECASE,
 )
 
 _INDONESIAN_HINTS = re.compile(
     r"\b(indonesia|indonesian|bahasa|jelaskan|apa|bagaimana|kenapa|mengapa|tolong|contoh|"
-    r"perbedaan|resep|siapa|dimana|kapan|bisakah|bisa|yang|dan|dari|untuk|pada)\b",
+    r"perbedaan|resep|siapa|dimana|kapan|bisakah|bisa|yang|dan|dari|untuk|pada|tapi|deh|dong|kekurangannya|kelebihannya)\b",
     re.IGNORECASE,
 )
 
@@ -81,20 +84,31 @@ def _wants_indonesian(text: str) -> bool:
 
 
 def _build_retrieval_query(query_text: str, history: List[Dict[str, str]]) -> str:
-    """Anchor short/meta follow-ups (e.g. 'explain it in indonesia') to the last user topic."""
+    """Anchor conversational follow-ups (e.g. 'tapi kekurangannya apa deh?') to the last user topic."""
     words = (query_text or "").strip().split()
-    is_followup = (len(words) <= 9 and bool(_FOLLOWUP_PATTERNS.search(query_text))) or (
-        len(words) <= 6 and bool(re.search(r"\b(it|that|this|itu|ini|nya)\b", query_text, re.IGNORECASE))
+    is_followup = (len(words) <= 12 and bool(_FOLLOWUP_PATTERNS.search(query_text))) or (
+        len(words) <= 6 and bool(re.search(r"\b(it|that|this|they|them|itu|ini)\b", query_text, re.IGNORECASE))
     )
     if not is_followup or not history:
         return query_text
 
+    # Enrich Indonesian follow-up intents with English textbook keywords for stronger retrieval recall
+    extra_en = ""
+    q_low = (query_text or "").lower()
+    if any(k in q_low for k in ("kekurangan", "kelemahan", "minus", "cons", "disadvantage")):
+        extra_en = " disadvantage limitation overhead delay problem"
+    elif any(k in q_low for k in ("kelebihan", "keunggulan", "plus", "pros", "advantage")):
+        extra_en = " advantage benefit performance"
+
     for prev in reversed(history):
         if prev.get("role") == "user" and prev.get("content"):
             prev_text = prev["content"].strip()
-            if len(prev_text.split()) >= 3 and not _FOLLOWUP_PATTERNS.fullmatch(prev_text):
-                return f"{prev_text} {query_text}"
-    return query_text
+            # Skip previous meta-follow-ups to find the actual core topic question
+            if len(prev_text.split()) >= 3 and not (
+                len(prev_text.split()) <= 8 and _FOLLOWUP_PATTERNS.search(prev_text)
+            ):
+                return f"{prev_text} {query_text}{extra_en}"
+    return f"{query_text}{extra_en}"
 
 
 def get_vector_db():

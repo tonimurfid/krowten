@@ -301,6 +301,16 @@ def test_followup_query_anchors_to_previous_topic():
     assert "three-way handshake" in anchored.lower()
     assert "indonesia" in anchored.lower()
 
+    history_wifi = [
+        {"role": "user", "content": "Why does IEEE 802.11 Wi-Fi use CSMA/CA and RTS/CTS instead of CSMA/CD?"},
+        {"role": "assistant", "content": "Wi-Fi uses CSMA/CA..."},
+        {"role": "user", "content": "can u explain it in indonesia"},
+        {"role": "assistant", "content": "Wi-Fi menggunakan CSMA/CA..."},
+    ]
+    anchored_id = rag_service._build_retrieval_query("emmm tapi kekurangannya apa deh?", history_wifi)
+    assert "csma/ca" in anchored_id.lower()
+    assert "overhead" in anchored_id.lower()
+
 
 def test_auth_register_login_me_and_user_conversation_isolation(test_client):
     client, _, _ = test_client
