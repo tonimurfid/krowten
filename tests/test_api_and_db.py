@@ -466,4 +466,148 @@ def test_sse_token_streaming_endpoint_streams_and_persists(test_client, monkeypa
     assert saved["messages"][1]["content"] == "TCP uses SYN, SYN-ACK, and ACK [1]."
 
 
+def test_stage0_llm_router_ood_followup_and_meta(test_client, monkeypatch):
+    import json
+    from types import SimpleNamespace
+
+    client, _, _ = test_client
+    headers = {"X-Session-Id": "router-session-01"}
+
+    class RouterAwareLLM:
+        class chat:
+            class completions:
+                @staticmethod
+                def create(**kwargs):
+                    msgs = kwargs.get("messages", [])
+                    is_router = bool(msgs and "query router" in msgs[0].get("content", "").lower())
+                    last_user = msgs[-1]["content"] if msgs else ""
+                    latest_only = last_user.split("Latest student message:")[-1].lower()
+                    if is_router:
+                        if "nasi goreng" in latest_only:
+                            payload = {
+                                "intent": "out_of_domain",
+                                "standalone_english_query": "",
+                                "response_language": "id",
+                            }
+                        elif "explain it in indonesia" in latest_only:
+                            payload = {
+                                "intent": "meta_conversation",
+                                "standalone_english_query": "quantum teleportation unrelated",
+                                "response_language": "id",
+                            }
+                        else:
+                            payload = {
+                                "intent": "rag_query",
+                                "standalone_english_query": "TCP three-way handshake SYN SYN-ACK ACK disadvantages",
+                                "response_language": "id",
+                            }
+                        return SimpleNamespace(
+                            choices=[SimpleNamespace(message=SimpleNamespace(content=json.dumps(payload)))]
+                        )
+                    return SimpleNamespace(
+                        choices=[
+                            SimpleNamespace(
+                                message=SimpleNamespace(
+                                    content="Penjelasan dalam bahasa Indonesia berdasarkan konteks [1]."
+                                )
+                            )
+                        ]
+                    )
+
+    monkeypatch.setattr(rag_service, "get_llm_client", lambda: RouterAwareLLM())
+    conv_id = client.post("/conversations", json={"title": "Router test"}, headers=headers).json()["id"]
+
+    # 1. Out-of-domain rejected cleanly at Stage-0 without dumping citations
+    ood = client.post(
+        f"/conversations/{conv_id}/messages",
+        json={"content": "apa resep nasi goreng spesial?"},
+        headers=headers,
+    )
+    assert ood.status_code == 201
+    ood_msg = ood.json()["assistant_message"]
+    assert ood_msg["retrieval_mode"] == "no_relevant_context"
+    assert ood_msg["citations"] == []
+    assert ood_msg["telemetry"]["router_intent"] == "out_of_domain"
+    assert "Maaf" in ood_msg["content"]
+
+    # 2. Casual Indonesian follow-up rewritten into English query by Stage-0 router
+    followup = client.post(
+        f"/conversations/{conv_id}/messages",
+        json={"content": "emmm tapi kekurangannya apa deh?"},
+        headers=headers,
+    )
+    assert followup.status_code == 201
+    fu_msg = followup.json()["assistant_message"]
+    assert fu_msg["retrieval_mode"] == "full_rag"
+    assert len(fu_msg["citations"]) >= 1
+    assert fu_msg["telemetry"]["router_mode"] == "llm_router"
+    assert fu_msg["telemetry"]["router_intent"] == "rag_query"
+
+    # 3. Meta-conversation follow-up never falsely rejected even if retrieval returns 0 matching chunks
+    meta = client.post(
+        f"/conversations/{conv_id}/messages",
+        json={"content": "can u explain it in indonesia"},
+        headers=headers,
+    )
+    assert meta.status_code == 201
+    meta_msg = meta.json()["assistant_message"]
+    assert meta_msg["retrieval_mode"] == "meta_conversation"
+    assert meta_msg["telemetry"]["router_intent"] == "meta_conversation"
+    assert "bahasa Indonesia" in meta_msg["content"]
+
+
+def test_full_corpus_sqlite_fts5_retrieval(tmp_path):
+    import os
+    import sqlite3
+
+    # 1. Synthetic SQLite FTS5 test DB matching ChromaDB schema (2 docs for non-zero BM25 IDF)
+    db_file = tmp_path / "chroma.sqlite3"
+    conn = sqlite3.connect(str(db_file))
+    conn.execute("CREATE VIRTUAL TABLE embedding_fulltext_search USING fts5(string_value)")
+    conn.execute(
+        "CREATE TABLE embedding_metadata (id INTEGER, key TEXT, string_value TEXT, int_value INTEGER)"
+    )
+    conn.executemany(
+        "INSERT INTO embedding_fulltext_search (rowid, string_value) VALUES (?, ?)",
+        [
+            (
+                1,
+                "IEEE 802.11 uses CSMA/CA with RTS and CTS control frames to mitigate the hidden terminal problem.",
+            ),
+            (
+                2,
+                "OSPF is a link-state routing protocol using Dijkstra's shortest path algorithm.",
+            ),
+        ],
+    )
+    conn.executemany(
+        "INSERT INTO embedding_metadata (id, key, string_value, int_value) VALUES (?, ?, ?, ?)",
+        [
+            (1, "id", "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:578:0", None),
+            (1, "source", "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf", None),
+            (1, "page", None, 578),
+            (2, "id", "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:425:0", None),
+            (2, "source", "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf", None),
+            (2, "page", None, 425),
+        ],
+    )
+    conn.commit()
+    conn.close()
+
+    hits = rag_service._retrieve_from_chroma_fts("CSMA/CA hidden terminal RTS CTS", top_k=5, sqlite_path=str(db_file))
+    assert len(hits) == 1
+    doc, score = hits[0]
+    assert "CSMA/CA" in doc["page_content"]
+    assert doc["metadata"]["page"] == 578
+    assert score >= 0.35
+
+    # 2. If real 11,326-chunk chroma/chroma.sqlite3 exists, verify Chapter 7.3 WiFi retrieval
+    real_db = os.path.join("chroma", "chroma.sqlite3")
+    if os.path.exists(real_db):
+        real_hits = rag_service._retrieve_from_chroma_fts("IEEE 802.11 CSMA CA hidden terminal RTS CTS", top_k=10)
+        assert len(real_hits) >= 5
+        assert any("802.11" in d["page_content"] or "hidden terminal" in d["page_content"].lower() for d, _ in real_hits)
+
+
+
 

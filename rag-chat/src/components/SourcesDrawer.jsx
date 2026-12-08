@@ -2,7 +2,10 @@ import React, { useEffect } from "react";
 import { CloseIcon } from "./Icons";
 
 function formatRetrievalMode(mode) {
-  if (mode === "full_rag") return "Full Backend RAG (11,326 ChromaDB chunks)";
+  if (mode === "full_rag") return "Full Backend RAG (11,326 ChromaDB vectors)";
+  if (mode === "full_corpus_fts") return "Full Corpus FTS (11,326 ChromaDB chunks)";
+  if (mode === "meta_conversation") return "Conversation memory (no new retrieval)";
+  if (mode === "no_relevant_context") return "Out of scope (no matching passages)";
   if (mode === "fallback_corpus") return "Backend Fallback (135-passage subset)";
   if (mode === "client_offline") return "Offline Client Fallback (135-passage subset)";
   return mode || "Unknown mode";

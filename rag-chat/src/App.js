@@ -44,6 +44,15 @@ const SUGGESTED_QUESTIONS = [
   },
 ];
 
+function formatModeBadge(mode) {
+  if (!mode || mode === "full_rag") return null;
+  if (mode === "full_corpus_fts") return "Full 11,326-chunk FTS index";
+  if (mode === "meta_conversation") return "Conversation memory";
+  if (mode === "no_relevant_context") return "Out of scope (0 sources)";
+  if (mode === "client_offline") return "Limited offline corpus (135 passages)";
+  return "Backend fallback corpus (135 passages)";
+}
+
 function summarizePrimaryBook(citations) {
   if (!citations || citations.length === 0) return "Textbook corpus";
   const first = citations[0];
@@ -630,11 +639,9 @@ export default function App() {
                             <span className="text-sm font-semibold text-[#2D4F40]">
                               Krowten
                             </span>
-                            {msg.retrieval_mode && msg.retrieval_mode !== "full_rag" && (
+                            {formatModeBadge(msg.retrieval_mode) && (
                               <span className="text-xs font-mono-tech text-[#9A5B13]">
-                                {msg.retrieval_mode === "client_offline"
-                                  ? "Limited offline corpus (135 passages)"
-                                  : "Backend fallback corpus (135 passages)"}
+                                {formatModeBadge(msg.retrieval_mode)}
                               </span>
                             )}
                           </div>
