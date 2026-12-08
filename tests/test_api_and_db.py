@@ -257,6 +257,7 @@ def test_llm_failure_gracefully_returns_deterministic_fallback(test_client, monk
                     raise RuntimeError("Upstream LLM timeout")
 
     monkeypatch.setattr(rag_service, "get_llm_client", lambda: FailingLLM())
+    monkeypatch.setattr(rag_service, "_call_free_llm_fallback", lambda messages: None)
     conv_id = client.post("/conversations", json={"title": "Fallback test"}, headers=headers).json()["id"]
     resp = client.post(
         f"/conversations/{conv_id}/messages",
@@ -267,6 +268,38 @@ def test_llm_failure_gracefully_returns_deterministic_fallback(test_client, monk
     assistant_msg = resp.json()["assistant_message"]
     assert assistant_msg["telemetry"]["generation_mode"] == "deterministic_fallback"
     assert "Grounded textbook summary" in assistant_msg["content"]
+
+
+def test_relevance_gate_rejects_out_of_domain_query_with_zero_citations(test_client, monkeypatch):
+    client, _, _ = test_client
+    headers = {"X-Session-Id": "relevance-session-01"}
+
+    # Force server fallback corpus (no ChromaDB mock) to test real out-of-domain refusal
+    def _fail_db():
+        raise RuntimeError("No chroma")
+
+    monkeypatch.setattr(rag_service, "get_vector_db", _fail_db)
+    conv_id = client.post("/conversations", json={"title": "OOD test"}, headers=headers).json()["id"]
+    resp = client.post(
+        f"/conversations/{conv_id}/messages",
+        json={"content": "apa resep nasi goreng kampung yang enak?"},
+        headers=headers,
+    )
+    assert resp.status_code == 201
+    assistant_msg = resp.json()["assistant_message"]
+    assert assistant_msg["retrieval_mode"] == "no_relevant_context"
+    assert assistant_msg["citations"] == []
+    assert "tidak relevan" in assistant_msg["content"].lower()
+
+
+def test_followup_query_anchors_to_previous_topic():
+    history = [
+        {"role": "user", "content": "How does TCP establish a connection using the three-way handshake?"},
+        {"role": "assistant", "content": "TCP uses SYN, SYN-ACK, and ACK."},
+    ]
+    anchored = rag_service._build_retrieval_query("can u explain it in indonesia", history)
+    assert "three-way handshake" in anchored.lower()
+    assert "indonesia" in anchored.lower()
 
 
 def test_auth_register_login_me_and_user_conversation_isolation(test_client):
