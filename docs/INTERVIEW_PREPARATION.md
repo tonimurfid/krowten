@@ -39,7 +39,7 @@ Prepared for the technical interview on **December 9, 2026 (13:30 WIB)** coverin
 - **Source References:** `docs/ARCHITECTURE.md` (architecture, ERD, and sequence diagrams).
 
 ## 7. Where can we review your work?
-- **30–60s Answer:** "You can inspect the repository at `github.com/tonimurfid/chatbot_matkul_network` (Krowten V3 on branch `feat/krowten-v3`), my portfolio at `fatoni.dev`, and live demo at `bit.ly/krowten`. I can also run Krowten locally right now with FastAPI + SQLite + React to walk through persistence and reranking live."
+- **30–60s Answer:** "You can inspect the repository at `github.com/tonimurfid/krowten` (Krowten V3 on branch `feat/krowten-v3`), my portfolio at `fatoni.dev`, and live demo at `bit.ly/krowten`. I can also run Krowten locally right now with FastAPI + SQLite + React to walk through persistence and reranking live."
 
 ## 8. What recent AI tools or models have you personally tried?
 - **Preparation Note (Personalize Before Interview):** Mention only tools/models you have actually used (e.g., Claude Code, Codex CLI, Antigravity, DeepSeek, OpenAI `text-embedding-3-small`, Voyage reranker, Hugging Face / PyTorch models from your CV). Be ready to explain one concrete strength and one limitation of each.
