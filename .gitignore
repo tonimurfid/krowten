@@ -16,7 +16,10 @@ venv/
 server.log
 ngrok.log
 
-# Large Binary Textbooks & Local Chroma Vector Store
+# Local SQLite Application DB, Large Binary Textbooks & Chroma Vector Store
+*.db
+*.db-journal
+*.sqlite3
 chroma/
 data/*.pdf
 

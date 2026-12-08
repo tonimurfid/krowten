@@ -1,704 +1,721 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import "./App.css";
 import MarkdownRenderer from "./MarkdownRenderer";
+import Sidebar from "./components/Sidebar";
+import SourcesDrawer from "./components/SourcesDrawer";
+import SettingsModal from "./components/SettingsModal";
 import {
-  COURSEWORK_PRESETS,
-  generateLiveLlmAnswer,
-  getCorpusMetadata,
-  runClientSideRag,
-} from "./utils/localRagEngine";
+  ArrowUpIcon,
+  CheckIcon,
+  ChevronRightIcon,
+  CopyIcon,
+  MenuIcon,
+  ThumbDownIcon,
+  ThumbUpIcon,
+} from "./components/Icons";
+import {
+  apiClient,
+  getDefaultApiBaseUrl,
+  getOrCreateSessionId,
+  resetSessionId,
+  saveApiBaseUrl,
+} from "./api/client";
+import { runClientSideRag } from "./utils/localRagEngine";
 
-const DEFAULT_API_URL =
-  process.env.REACT_APP_API_URL || "http://127.0.0.1:8000/chat";
+const SUGGESTED_QUESTIONS = [
+  {
+    label: "TCP Three-Way Handshake",
+    prompt: "How does TCP establish a connection using the three-way handshake?",
+  },
+  {
+    label: "OSPF vs BGP Routing",
+    prompt: "Compare OSPF intra-AS link-state routing and BGP inter-AS path-vector routing.",
+  },
+  {
+    label: "IEEE 802.11 CSMA/CA",
+    prompt: "Why does IEEE 802.11 Wi-Fi use CSMA/CA and RTS/CTS instead of CSMA/CD?",
+  },
+  {
+    label: "OS Deadlock Conditions",
+    prompt: "What are the four necessary conditions for operating system deadlock?",
+  },
+];
 
-function parseLegacySource(sourceStr, idx) {
-  const clean = String(sourceStr || "").replace("[1]_repaired", "").replace("_repaired", "");
-  const parts = clean.split(":");
-  const filePath = parts[0] || "data/Textbook.pdf";
-  const page = parseInt(parts[1], 10) || 1;
-  const fileName = filePath.split("/").pop().replace(".pdf", "").replace(/_/g, " ");
-  return {
-    chunk_id: clean,
-    source: filePath,
-    book_title: fileName,
-    authors: "Indexed Textbook Corpus",
-    domain: "Networking",
-    page,
-    excerpt: `Retrieved passage ${clean} from ChromaDB vector store.`,
-    vector_score: Number((0.86 - idx * 0.03).toFixed(2)),
-    rerank_score: Number((0.94 - idx * 0.04).toFixed(2)),
-    initial_rank: idx + 1,
-    final_rank: idx + 1,
-    rank_delta: 0,
-    formatted_citation: `${fileName} — Page ${page}`,
-  };
+function summarizePrimaryBook(citations) {
+  if (!citations || citations.length === 0) return "Textbook corpus";
+  const first = citations[0];
+  const shortBook = (first.book_title || "Textbook").split(":")[0];
+  return first.authors ? `${shortBook} (${first.authors})` : shortBook;
 }
 
-function App() {
-  const { stats, textbooks } = getCorpusMetadata();
+export default function App() {
+  const [apiBaseUrl, setApiBaseUrl] = useState(getDefaultApiBaseUrl);
+  const [sessionId, setSessionId] = useState(getOrCreateSessionId);
+  const [connectionStatus, setConnectionStatus] = useState("checking"); // "checking" | "connected" | "offline"
+  const [healthInfo, setHealthInfo] = useState(null);
+  const [allowOfflineFallback, setAllowOfflineFallback] = useState(true);
 
-  const [turns, setTurns] = useState(() => {
-    const initialPreset = COURSEWORK_PRESETS[0];
-    const initialResult = runClientSideRag(initialPreset.query, 15, 5);
-    return [
-      {
-        id: "turn-01",
-        topicLabel: initialPreset.label,
-        domain: initialPreset.domain,
-        query: initialPreset.query,
-        response: initialResult.response,
-        citations: initialResult.citations,
-        telemetry: {
-          ...initialResult.telemetry,
-          llm_provider: "Grounded RAG Engine",
-        },
-        followUps: initialPreset.followUps,
-      },
-    ];
-  });
+  const [conversations, setConversations] = useState([]);
+  const [activeConversationId, setActiveConversationId] = useState(null);
+  const [messages, setMessages] = useState([]);
 
-  const [activeTurnIndex, setActiveTurnIndex] = useState(0);
-  const [selectedCitationIndex, setSelectedCitationIndex] = useState(0);
-  const [marginView, setMarginView] = useState("evidence"); // "evidence" | "corpus"
   const [input, setInput] = useState("");
-  const [isProcessing, setIsProcessing] = useState(false);
-  const [processingStage, setProcessingStage] = useState("");
+  const [isLoadingConversations, setIsLoadingConversations] = useState(false);
+  const [isCreatingChat, setIsCreatingChat] = useState(false);
+  const [isSending, setIsSending] = useState(false);
+  const [errorState, setErrorState] = useState(null); // { message, retryQuery }
 
-  // Live LLM & FastAPI settings
-  const [useLiveLlm, setUseLiveLlm] = useState(true);
-  const [llmEndpoint, setLlmEndpoint] = useState("https://text.pollinations.ai/openai");
-  const [llmModel, setLlmModel] = useState("openai");
-  const [llmApiKey, setLlmApiKey] = useState("");
-  const [apiUrl] = useState(DEFAULT_API_URL);
-  const [apiStatus, setApiStatus] = useState("corpus-ready");
-  const [showConfigDrawer, setShowConfigDrawer] = useState(false);
+  const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [inspectedMessageId, setInspectedMessageId] = useState(null);
+  const [copiedMessageId, setCopiedMessageId] = useState(null);
 
-  const threadEndRef = useRef(null);
+  const messagesEndRef = useRef(null);
+  const composerRef = useRef(null);
+
+  const inspectedMessage =
+    messages.find((m) => m.id === inspectedMessageId) || null;
+
+  const loadWorkspace = useCallback(
+    async (targetBaseUrl = apiBaseUrl) => {
+      setConnectionStatus("checking");
+      setIsLoadingConversations(true);
+      setErrorState(null);
+
+      try {
+        const health = await apiClient.checkHealth(targetBaseUrl);
+        setHealthInfo(health);
+        setConnectionStatus("connected");
+
+        const convList = await apiClient.listConversations(targetBaseUrl);
+        setConversations(convList);
+
+        if (convList.length > 0) {
+          const firstId = convList[0].id;
+          setActiveConversationId(firstId);
+          const detail = await apiClient.getConversation(targetBaseUrl, firstId);
+          setMessages(detail.messages || []);
+        } else {
+          setActiveConversationId(null);
+          setMessages([]);
+        }
+      } catch (_err) {
+        setHealthInfo(null);
+        setConnectionStatus("offline");
+      } finally {
+        setIsLoadingConversations(false);
+      }
+    },
+    [apiBaseUrl]
+  );
 
   useEffect(() => {
-    let cancelled = false;
-    const isRemoteHttps =
-      typeof window !== "undefined" &&
-      window.location.protocol === "https:" &&
-      /^http:\/\/(127\.0\.0\.1|localhost)/i.test(apiUrl);
+    loadWorkspace(apiBaseUrl);
+  }, [apiBaseUrl, loadWorkspace]);
 
-    if (isRemoteHttps) {
-      setApiStatus("corpus-ready");
-      return undefined;
+  const handleSelectConversation = async (conversationId) => {
+    setActiveConversationId(conversationId);
+    setInspectedMessageId(null);
+    setErrorState(null);
+
+    if (connectionStatus !== "connected") {
+      return;
     }
 
-    const checkBackend = async () => {
-      try {
-        const base = apiUrl.replace(/\/chat\/?$/, "");
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 1400);
-        const resp = await fetch(`${base}/health`, { signal: controller.signal });
-        clearTimeout(timer);
-        if (!cancelled && resp.ok) {
-          setApiStatus("fastapi-live");
-        } else if (!cancelled) {
-          setApiStatus("corpus-ready");
-        }
-      } catch (_err) {
-        if (!cancelled) {
-          setApiStatus("corpus-ready");
-        }
-      }
-    };
-    checkBackend();
-    return () => {
-      cancelled = true;
-    };
-  }, [apiUrl]);
-
-  const activeTurn = turns[activeTurnIndex] || turns[turns.length - 1];
-  const activeCitations = activeTurn?.citations || [];
-
-  const executeQuery = async (rawQuery, presetMeta = null) => {
-    const queryText = (rawQuery || "").trim();
-    if (!queryText || isProcessing) return;
-
-    setIsProcessing(true);
-    setProcessingStage("Stage-1: Retrieving 15 ChromaDB candidates -> Stage-2: Reranking Top-5...");
-    setInput("");
-    setMarginView("evidence");
-
-    let turnPayload = null;
-    const matchedPreset =
-      presetMeta ||
-      COURSEWORK_PRESETS.find(
-        (p) => p.query.toLowerCase() === queryText.toLowerCase()
-      );
-
-    // 1. If local FastAPI server (`server.py`) is online, query it first
-    if (apiStatus === "fastapi-live") {
-      try {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 5000);
-        const response = await fetch(apiUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ query_text: queryText, top_k: 15, top_n: 5 }),
-          signal: controller.signal,
-        });
-        clearTimeout(timeoutId);
-
-        if (response.ok) {
-          const data = await response.json();
-          if (data && data.response) {
-            const structuredCitations =
-              Array.isArray(data.citations) && data.citations.length > 0
-                ? data.citations
-                : (data.sources || []).map((s, i) => parseLegacySource(s, i));
-            turnPayload = {
-              id: `turn-${Date.now()}`,
-              topicLabel: matchedPreset?.label || queryText,
-              domain: matchedPreset?.domain || "Network Engineering",
-              query: queryText,
-              response: data.response,
-              citations: structuredCitations,
-              telemetry: {
-                ...(data.telemetry || {}),
-                k_retrieved: 15,
-                top_n: structuredCitations.length,
-                rerank_ms: data.telemetry?.rerank_ms || 2.1,
-                llm_provider: "FastAPI + DeepSeek/OpenAI",
-              },
-              followUps:
-                matchedPreset?.followUps || [
-                  "How does IEEE 802.11 CSMA/CA use RTS/CTS frames to prevent hidden terminal collisions?",
-                  "Compare OSPF intra-AS link-state routing with BGP inter-AS path-vector routing",
-                ],
-            };
-          }
-        }
-      } catch (_err) {
-        setApiStatus("corpus-ready");
-      }
+    try {
+      const detail = await apiClient.getConversation(apiBaseUrl, conversationId);
+      setMessages(detail.messages || []);
+    } catch (err) {
+      setErrorState({
+        message: err.message || "Failed to load conversation messages.",
+        retryQuery: null,
+      });
     }
+  };
 
-    // 2. Execute Stage-1 Candidate Retrieval + Stage-2 Hybrid BM25/Semantic Reranking on real ChromaDB corpus
-    if (!turnPayload) {
-      const localResult = runClientSideRag(queryText, 15, 5);
-      let finalAnswer = localResult.response;
-      let llmProviderLabel = "Deterministic Grounded Synthesis";
-      let genMs = localResult.telemetry.generation_ms;
+  const handleNewChat = async () => {
+    setErrorState(null);
+    setInspectedMessageId(null);
 
-      // 3. Call Live Free OpenAI-Compatible LLM API grounded strictly in the Top-5 reranked textbook chunks
-      if (useLiveLlm) {
-        setProcessingStage(
-          `Stage-2 Reranked Top-5 passages (${localResult.telemetry.rerank_ms}ms) -> Generating Live LLM response...`
-        );
-        const liveRes = await generateLiveLlmAnswer({
-          queryText,
-          citations: localResult.citations,
-          history: turns,
-          llmConfig: {
-            endpoint: llmEndpoint,
-            model: llmModel,
-            apiKey: llmApiKey,
-          },
-        });
-
-        if (liveRes.ok && liveRes.response) {
-          finalAnswer = liveRes.response;
-          llmProviderLabel = liveRes.llm_provider;
-          genMs = liveRes.generation_ms;
-        }
-      }
-
-      turnPayload = {
-        id: `turn-${Date.now()}`,
-        topicLabel: matchedPreset?.label || queryText,
-        domain: matchedPreset?.domain || "Academic Inquiry",
-        query: queryText,
-        response: finalAnswer,
-        citations: localResult.citations,
-        telemetry: {
-          ...localResult.telemetry,
-          generation_ms: genMs,
-          llm_provider: llmProviderLabel,
-        },
-        followUps:
-          matchedPreset?.followUps || [
-            "Explain Confidentiality, Integrity, and Availability (CIA Triad) in network security",
-            "What are the four necessary conditions for operating system deadlock?",
-          ],
+    if (connectionStatus !== "connected") {
+      const localId = `offline-${Date.now()}`;
+      const localConv = {
+        id: localId,
+        title: "Offline session",
+        message_count: 0,
       };
+      setConversations((prev) => [localConv, ...prev]);
+      setActiveConversationId(localId);
+      setMessages([]);
+      if (composerRef.current) composerRef.current.focus();
+      return;
     }
 
-    setTurns((prev) => {
-      const next = [...prev, turnPayload];
-      setActiveTurnIndex(next.length - 1);
-      return next;
-    });
-    setSelectedCitationIndex(0);
-    setIsProcessing(false);
-    setProcessingStage("");
+    setIsCreatingChat(true);
+    try {
+      const created = await apiClient.createConversation(apiBaseUrl, "New conversation");
+      setConversations((prev) => [created, ...prev]);
+      setActiveConversationId(created.id);
+      setMessages([]);
+      if (composerRef.current) composerRef.current.focus();
+    } catch (err) {
+      setErrorState({
+        message: err.message || "Could not create a new conversation.",
+        retryQuery: null,
+      });
+    } finally {
+      setIsCreatingChat(false);
+    }
+  };
 
-    setTimeout(() => {
-      if (threadEndRef.current) {
-        threadEndRef.current.scrollIntoView({ behavior: "smooth", block: "end" });
+  const handleRenameConversation = async (conversationId, newTitle) => {
+    if (connectionStatus !== "connected") {
+      setConversations((prev) =>
+        prev.map((c) => (c.id === conversationId ? { ...c, title: newTitle } : c))
+      );
+      return;
+    }
+
+    try {
+      const updated = await apiClient.renameConversation(
+        apiBaseUrl,
+        conversationId,
+        newTitle
+      );
+      setConversations((prev) =>
+        prev.map((c) => (c.id === conversationId ? updated : c))
+      );
+    } catch (err) {
+      setErrorState({
+        message: err.message || "Could not rename conversation.",
+        retryQuery: null,
+      });
+    }
+  };
+
+  const handleDeleteConversation = async (conversationId) => {
+    if (connectionStatus === "connected") {
+      try {
+        await apiClient.deleteConversation(apiBaseUrl, conversationId);
+      } catch (err) {
+        setErrorState({
+          message: err.message || "Could not delete conversation.",
+          retryQuery: null,
+        });
+        return;
       }
-    }, 80);
+    }
+
+    const remaining = conversations.filter((c) => c.id !== conversationId);
+    setConversations(remaining);
+
+    if (activeConversationId === conversationId) {
+      setInspectedMessageId(null);
+      if (remaining.length > 0 && connectionStatus === "connected") {
+        handleSelectConversation(remaining[0].id);
+      } else if (remaining.length > 0) {
+        setActiveConversationId(remaining[0].id);
+        setMessages([]);
+      } else {
+        setActiveConversationId(null);
+        setMessages([]);
+      }
+    }
   };
 
-  const handleReset = () => {
-    const initialPreset = COURSEWORK_PRESETS[0];
-    const initialResult = runClientSideRag(initialPreset.query, 15, 5);
-    setTurns([
-      {
-        id: `turn-reset-${Date.now()}`,
-        topicLabel: initialPreset.label,
-        domain: initialPreset.domain,
-        query: initialPreset.query,
-        response: initialResult.response,
-        citations: initialResult.citations,
-        telemetry: {
-          ...initialResult.telemetry,
-          llm_provider: "Grounded RAG Engine",
-        },
-        followUps: initialPreset.followUps,
+  const handleSendMessage = async (rawText) => {
+    const queryText = (rawText || "").trim();
+    if (!queryText || isSending) return;
+
+    setInput("");
+    setErrorState(null);
+    setIsSending(true);
+
+    const optimisticUserMsg = {
+      id: `temp-user-${Date.now()}`,
+      role: "user",
+      content: queryText,
+      created_at: new Date().toISOString(),
+    };
+    setMessages((prev) => [...prev, optimisticUserMsg]);
+
+    if (connectionStatus === "connected") {
+      try {
+        let targetConvId = activeConversationId;
+        if (!targetConvId || targetConvId.startsWith("offline-")) {
+          const created = await apiClient.createConversation(apiBaseUrl, "New conversation");
+          targetConvId = created.id;
+          setActiveConversationId(created.id);
+          setConversations((prev) => [created, ...prev.filter((c) => !c.id.startsWith("offline-"))]);
+        }
+
+        const result = await apiClient.sendMessage(apiBaseUrl, targetConvId, queryText);
+        setMessages((prev) => [
+          ...prev.filter((m) => m.id !== optimisticUserMsg.id),
+          result.user_message,
+          result.assistant_message,
+        ]);
+        setConversations((prev) => {
+          const withoutCurrent = prev.filter((c) => c.id !== result.conversation.id);
+          return [result.conversation, ...withoutCurrent];
+        });
+      } catch (err) {
+        setMessages((prev) => prev.filter((m) => m.id !== optimisticUserMsg.id));
+        setErrorState({
+          message:
+            err.message ||
+            "Backend request failed. Check that FastAPI is running and retry.",
+          retryQuery: queryText,
+        });
+      } finally {
+        setIsSending(false);
+        setTimeout(() => {
+          messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+        }, 50);
+      }
+      return;
+    }
+
+    // Explicit offline fallback mode (only when allowed by user)
+    if (!allowOfflineFallback) {
+      setMessages((prev) => prev.filter((m) => m.id !== optimisticUserMsg.id));
+      setIsSending(false);
+      setErrorState({
+        message:
+          "Backend unavailable. Start FastAPI on port 8000 and click Retry, or enable the 135-passage offline fallback in Settings.",
+        retryQuery: queryText,
+      });
+      return;
+    }
+
+    const localResult = runClientSideRag(queryText, 15, 5);
+    const localAssistantMsg = {
+      id: `offline-asst-${Date.now()}`,
+      role: "assistant",
+      content: localResult.response,
+      retrieval_mode: "client_offline",
+      citations: localResult.citations,
+      telemetry: {
+        ...localResult.telemetry,
+        retrieval_mode: "client_offline",
+        generation_mode: "deterministic_offline",
       },
-    ]);
-    setActiveTurnIndex(0);
-    setSelectedCitationIndex(0);
+      created_at: new Date().toISOString(),
+    };
+
+    const convTitle =
+      queryText.length <= 48 ? queryText : `${queryText.slice(0, 45)}...`;
+    if (!activeConversationId) {
+      const localConvId = `offline-${Date.now()}`;
+      setActiveConversationId(localConvId);
+      setConversations((prev) => [
+        { id: localConvId, title: convTitle, message_count: 2 },
+        ...prev,
+      ]);
+    } else {
+      setConversations((prev) =>
+        prev.map((c) =>
+          c.id === activeConversationId && c.title === "Offline session"
+            ? { ...c, title: convTitle }
+            : c
+        )
+      );
+    }
+
+    setMessages((prev) => [...prev, localAssistantMsg]);
+    setIsSending(false);
+    setTimeout(() => {
+      messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    }, 50);
   };
+
+  const handleCopyMessage = async (msg) => {
+    try {
+      await navigator.clipboard.writeText(msg.content);
+      setCopiedMessageId(msg.id);
+      setTimeout(() => setCopiedMessageId(null), 1800);
+    } catch (_err) {
+      setCopiedMessageId(null);
+    }
+  };
+
+  const handleFeedback = async (msg, rating) => {
+    if (connectionStatus !== "connected" || msg.id.startsWith("offline-")) {
+      setMessages((prev) =>
+        prev.map((m) =>
+          m.id === msg.id ? { ...m, feedback: { rating } } : m
+        )
+      );
+      return;
+    }
+
+    try {
+      const saved = await apiClient.submitFeedback(apiBaseUrl, msg.id, rating);
+      setMessages((prev) =>
+        prev.map((m) => (m.id === msg.id ? { ...m, feedback: saved } : m))
+      );
+    } catch (err) {
+      setErrorState({
+        message: err.message || "Could not save feedback.",
+        retryQuery: null,
+      });
+    }
+  };
+
+  const handleSaveApiBaseUrl = (nextUrl) => {
+    const saved = saveApiBaseUrl(nextUrl);
+    if (saved) {
+      setApiBaseUrl(saved);
+      loadWorkspace(saved);
+    }
+  };
+
+  const handleResetSession = () => {
+    const nextSession = resetSessionId();
+    setSessionId(nextSession);
+    setConversations([]);
+    setActiveConversationId(null);
+    setMessages([]);
+    setInspectedMessageId(null);
+    loadWorkspace(apiBaseUrl);
+  };
+
+  const statusMeta =
+    connectionStatus === "connected"
+      ? {
+          dot: "bg-[#2D6A4F]",
+          textClass: "text-[#2D6A4F]",
+          label: "Connected",
+        }
+      : connectionStatus === "checking"
+      ? {
+          dot: "bg-[#737E78]",
+          textClass: "text-[#4E5953]",
+          label: "Checking backend...",
+        }
+      : allowOfflineFallback
+      ? {
+          dot: "bg-[#9A5B13]",
+          textClass: "text-[#9A5B13]",
+          label: "Offline fallback (135 passages)",
+        }
+      : {
+          dot: "bg-[#B42318]",
+          textClass: "text-[#B42318]",
+          label: "Disconnected",
+        };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#0B0C0E] text-[#ECEEF2]">
-      {/* 00 · Dark Matte Network Engineering Header Bar */}
-      <header className="sticky top-0 z-30 bg-[#0B0C0E]/95 backdrop-blur-sm border-b border-[#23272E]">
-        <div className="max-w-[1380px] mx-auto px-4 sm:px-7 py-3 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <a
-              href="#top"
-              className="font-mono-tech text-base sm:text-lg font-semibold tracking-tight text-[#ECEEF2] flex items-center gap-2"
-            >
-              <span className="w-2 h-2 bg-[#10B981] inline-block" />
-              <span>KROWTEN</span>
-            </a>
-            <span className="text-[#23272E] hidden sm:inline">/</span>
-            <span className="font-mono-tech text-xs text-[#8E95A2] hidden sm:inline">
-              network-cybersecurity-rag :: stage2-reranker
-            </span>
-          </div>
+    <div id="workspace-top" className="h-screen w-full flex overflow-hidden bg-white text-[#1B211E]">
+      <Sidebar
+        conversations={conversations}
+        activeConversationId={activeConversationId}
+        onSelectConversation={handleSelectConversation}
+        onNewChat={handleNewChat}
+        onRenameConversation={handleRenameConversation}
+        onDeleteConversation={handleDeleteConversation}
+        onOpenSettings={() => setIsSettingsOpen(true)}
+        isMobileOpen={isMobileSidebarOpen}
+        onCloseMobile={() => setIsMobileSidebarOpen(false)}
+        isCreating={isCreatingChat}
+      />
 
-          <div className="flex flex-wrap items-center gap-3 sm:gap-5 font-mono-tech text-xs">
-            <span className="text-[#8E95A2] hidden md:inline">
-              {stats.totalTextbooks} TEXTBOOKS · {stats.totalChunksIndexed.toLocaleString()} CHUNKS
-            </span>
-
+      <div className="flex-1 flex flex-col min-w-0 h-full">
+        <header className="px-4 sm:px-6 py-3 border-b border-[#DCE1DC] bg-white flex items-center justify-between gap-3 shrink-0">
+          <div className="flex items-center gap-2 min-w-0">
             <button
               type="button"
-              onClick={() => setShowConfigDrawer((v) => !v)}
-              className="px-2.5 py-1 border border-[#23272E] bg-[#121417] hover:border-[#323842] text-[#ECEEF2] flex items-center gap-2 transition-colors"
+              onClick={() => setIsMobileSidebarOpen(true)}
+              aria-label="Open conversations menu"
+              aria-expanded={isMobileSidebarOpen}
+              className="lg:hidden min-h-[44px] min-w-[44px] -ml-2 flex items-center justify-center rounded-lg text-[#1B211E] hover:bg-[#F4F5F2]"
             >
-              <span
-                className={`w-1.5 h-1.5 rounded-full ${
-                  useLiveLlm ? "bg-[#10B981]" : "bg-[#F59E0B]"
-                }`}
-              />
-              <span>
-                {apiStatus === "fastapi-live"
-                  ? "LLM: FASTAPI"
-                  : useLiveLlm
-                  ? "LLM: LIVE FREE API"
-                  : "LLM: OFFLINE SYNTHESIS"}
-              </span>
+              <MenuIcon />
             </button>
+            <h1 className="text-base font-semibold text-[#1B211E] truncate">
+              Academic workspace
+            </h1>
+          </div>
 
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <button
               type="button"
-              onClick={handleReset}
-              className="text-[#8E95A2] hover:text-[#ECEEF2] transition-colors"
+              onClick={() => setIsSettingsOpen(true)}
+              className="min-h-[44px] px-2.5 py-1.5 rounded-lg hover:bg-[#F4F5F2] flex items-center gap-2 text-xs sm:text-sm font-medium transition-colors"
             >
-              Clear
+              <span className={`w-2 h-2 rounded-full shrink-0 ${statusMeta.dot}`} aria-hidden="true" />
+              <span className={statusMeta.textClass}>{statusMeta.label}</span>
             </button>
-
-            <a
-              href="https://github.com/tonimurfid/chatbot_matkul_network"
-              target="_blank"
-              rel="noreferrer"
-              className="text-[#ECEEF2] hover:text-[#10B981] transition-colors"
-            >
-              GitHub ↗
-            </a>
           </div>
-        </div>
+        </header>
 
-        {/* Collapsible LLM & FastAPI Provider Configuration Drawer */}
-        {showConfigDrawer && (
-          <div className="border-t border-[#23272E] bg-[#121417] px-4 sm:px-7 py-4">
-            <div className="max-w-[1380px] mx-auto grid grid-cols-1 md:grid-cols-12 gap-4 items-end text-xs">
-              <div className="md:col-span-4">
-                <div className="font-mono-tech text-[#10B981] uppercase mb-1">
-                  LLM Synthesis Engine
-                </div>
-                <p className="text-[#8E95A2] leading-relaxed">
-                  By default, Krowten retrieves & reranks the Top-5 ChromaDB textbook passages in-browser and synthesizes answers via a{" "}
-                  <strong className="text-[#ECEEF2]">free zero-key OpenAI-compatible LLM API</strong>. You can also plug in Groq, OpenRouter, or DeepSeek.
-                </p>
-              </div>
-
-              <div className="md:col-span-3 font-mono-tech">
-                <label className="block text-[#8E95A2] text-[11px] mb-1">
-                  OPENAI-COMPATIBLE ENDPOINT
-                </label>
-                <input
-                  type="text"
-                  value={llmEndpoint}
-                  onChange={(e) => setLlmEndpoint(e.target.value)}
-                  className="w-full px-2.5 py-1.5 bg-[#0B0C0E] border border-[#23272E] text-[#ECEEF2] focus:outline-none focus:border-[#10B981]"
-                />
-              </div>
-
-              <div className="md:col-span-2 font-mono-tech">
-                <label className="block text-[#8E95A2] text-[11px] mb-1">
-                  MODEL NAME
-                </label>
-                <input
-                  type="text"
-                  value={llmModel}
-                  onChange={(e) => setLlmModel(e.target.value)}
-                  placeholder="openai / llama-3.3-70b-versatile"
-                  className="w-full px-2.5 py-1.5 bg-[#0B0C0E] border border-[#23272E] text-[#ECEEF2] focus:outline-none focus:border-[#10B981]"
-                />
-              </div>
-
-              <div className="md:col-span-3 font-mono-tech flex items-center gap-2">
-                <div className="flex-1">
-                  <label className="block text-[#8E95A2] text-[11px] mb-1">
-                    API KEY (OPTIONAL FOR FREE API)
-                  </label>
-                  <input
-                    type="password"
-                    value={llmApiKey}
-                    onChange={(e) => setLlmApiKey(e.target.value)}
-                    placeholder="Leave blank for free API, or gsk_..."
-                    className="w-full px-2.5 py-1.5 bg-[#0B0C0E] border border-[#23272E] text-[#ECEEF2] focus:outline-none focus:border-[#10B981]"
-                  />
-                </div>
+        <div className="flex-1 flex min-h-0 overflow-hidden">
+          <main className="flex-1 flex flex-col min-w-0 h-full">
+            {connectionStatus === "offline" && (
+              <div
+                role="status"
+                className="px-4 sm:px-6 py-2.5 bg-[#FEF7EC] border-b border-[#DCE1DC] flex flex-wrap items-center justify-between gap-2 text-xs text-[#9A5B13]"
+              >
+                <span>
+                  {allowOfflineFallback
+                    ? "Backend unavailable. Answers currently use a limited 135-passage offline subset and are not saved to SQLite."
+                    : "Backend unavailable. Start FastAPI on port 8000 or enable offline fallback in Settings."}
+                </span>
                 <button
                   type="button"
-                  onClick={() => setUseLiveLlm((v) => !v)}
-                  className={`px-2.5 py-1.5 border mt-4 ${
-                    useLiveLlm
-                      ? "border-[#10B981] text-[#10B981]"
-                      : "border-[#23272E] text-[#8E95A2]"
-                  }`}
+                  onClick={() => loadWorkspace(apiBaseUrl)}
+                  className="min-h-[36px] px-3 py-1 rounded-md border border-[#9A5B13] font-medium hover:bg-white"
                 >
-                  {useLiveLlm ? "ON" : "OFF"}
+                  Retry connection
                 </button>
-              </div>
-            </div>
-          </div>
-        )}
-      </header>
-
-      {/* 01 · Protocol & Coursework Topic Strip */}
-      <section className="border-b border-[#23272E] bg-[#121417]/60">
-        <div className="max-w-[1380px] mx-auto px-4 sm:px-7 py-2.5 flex items-center gap-x-5 gap-y-1.5 flex-wrap font-mono-tech text-xs">
-          <span className="text-[#8E95A2] uppercase tracking-wider text-[11px]">
-            Presets //
-          </span>
-          {COURSEWORK_PRESETS.map((preset) => {
-            const isCurrent =
-              activeTurn?.query.toLowerCase() === preset.query.toLowerCase();
-            return (
-              <button
-                key={preset.id}
-                type="button"
-                onClick={() => executeQuery(preset.query, preset)}
-                disabled={isProcessing}
-                className={`text-left transition-colors disabled:opacity-50 ${
-                  isCurrent
-                    ? "text-[#10B981] font-medium"
-                    : "text-[#8E95A2] hover:text-[#ECEEF2]"
-                }`}
-              >
-                <span className="text-[#F59E0B] mr-1">[{preset.id}]</span>
-                {preset.shortTag}
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* 02 · Main 2-Pane Split Engineering Console (7/12 RAG Chat Stream + 5/12 Reranked Packet/Source Inspector) */}
-      <main className="flex-1 max-w-[1380px] w-full mx-auto grid grid-cols-1 lg:grid-cols-12">
-        {/* LEFT PANE (7/12) — Multi-Turn Conversational RAG Stream & Bottom Prompt Input */}
-        <section className="lg:col-span-7 lg:border-r lg:border-[#23272E] flex flex-col justify-between">
-          <div className="flex-1 px-4 sm:px-7 py-6 space-y-8">
-            {turns.map((turn, tIdx) => {
-              const isSelected = tIdx === activeTurnIndex;
-              return (
-                <article
-                  key={turn.id}
-                  onClick={() => setActiveTurnIndex(tIdx)}
-                  className={`pb-8 border-b border-[#23272E] last:border-b-0 transition-opacity ${
-                    isSelected ? "opacity-100" : "opacity-80 hover:opacity-100 cursor-pointer"
-                  }`}
-                >
-                  {/* User Query Header */}
-                  <div className="mb-4">
-                    <div className="flex items-center justify-between font-mono-tech text-[11px] text-[#8E95A2] mb-1">
-                      <span>
-                        <span className="text-[#10B981]">QUERY_0{tIdx + 1}</span> ::{" "}
-                        {turn.domain.toUpperCase()}
-                      </span>
-                      <span>
-                        TOP-{turn.telemetry?.k_retrieved || 15} → RERANKED-
-                        {turn.telemetry?.top_n || 5} ({turn.telemetry?.rerank_ms || 0.8}ms)
-                      </span>
-                    </div>
-                    <h2 className="text-lg sm:text-xl font-semibold text-[#ECEEF2] leading-snug">
-                      {turn.query}
-                    </h2>
-                  </div>
-
-                  {/* Pipeline Trace Sub-bar */}
-                  <div className="mb-4 py-1.5 px-3 bg-[#121417] border border-[#23272E] font-mono-tech text-[11px] text-[#8E95A2] flex flex-wrap items-center justify-between gap-2">
-                    <span>
-                      SYNTHESIS:{" "}
-                      <strong className="text-[#10B981]">
-                        {turn.telemetry?.llm_provider || "Live LLM"}
-                      </strong>
-                    </span>
-                    <span>
-                      TOP-1 PROMOTION:{" "}
-                      <strong className="text-[#F59E0B]">
-                        {(turn.telemetry?.top1_rank_gain || 0) >= 0
-                          ? `+${turn.telemetry?.top1_rank_gain || 0} rank ↑`
-                          : `${turn.telemetry?.top1_rank_gain} rank`}
-                      </strong>
-                    </span>
-                  </div>
-
-                  {/* Synthesized RAG Response */}
-                  <div>
-                    <MarkdownRenderer content={turn.response} />
-                  </div>
-
-                  {/* Inline Footnote References & Follow-up Inquiries */}
-                  <div className="mt-5 pt-4 border-t border-[#23272E] flex flex-col gap-3">
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 font-mono-tech text-xs">
-                      <span className="text-[11px] text-[#8E95A2] uppercase">
-                        Sources:
-                      </span>
-                      {(turn.citations || []).map((cit, cIdx) => {
-                        const isCitActive =
-                          isSelected &&
-                          selectedCitationIndex === cIdx &&
-                          marginView === "evidence";
-                        return (
-                          <button
-                            key={`${cit.chunk_id}-${cIdx}`}
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setActiveTurnIndex(tIdx);
-                              setSelectedCitationIndex(cIdx);
-                              setMarginView("evidence");
-                            }}
-                            className={`transition-colors ${
-                              isCitActive
-                                ? "text-[#10B981] underline underline-offset-4 font-medium"
-                                : "text-[#8E95A2] hover:text-[#ECEEF2]"
-                            }`}
-                          >
-                            <span className="text-[#F59E0B]">[{cit.final_rank}]</span>{" "}
-                            {cit.book_title.split(":")[0]} p.{cit.page}
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    {turn.followUps && turn.followUps.length > 0 && (
-                      <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs pt-1">
-                        <span className="font-mono-tech text-[11px] text-[#8E95A2] uppercase">
-                          Follow-up:
-                        </span>
-                        {turn.followUps.map((fup, fIdx) => (
-                          <button
-                            key={fIdx}
-                            type="button"
-                            disabled={isProcessing}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              executeQuery(fup);
-                            }}
-                            className="text-left text-[#8E95A2] hover:text-[#10B981] transition-colors disabled:opacity-50"
-                          >
-                            → {fup}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </article>
-              );
-            })}
-
-            {isProcessing && (
-              <div className="p-4 border border-[#23272E] bg-[#121417] font-mono-tech text-xs text-[#10B981] flex items-center gap-2.5">
-                <span className="w-2 h-2 bg-[#10B981] animate-ping rounded-full" />
-                <span>{processingStage || "Executing 2-Stage RAG + Live LLM Synthesis..."}</span>
               </div>
             )}
 
-            <div ref={threadEndRef} />
-          </div>
+            <div className="flex-1 overflow-y-auto px-4 sm:px-8 py-6">
+              <div className="max-w-3xl mx-auto">
+                {isLoadingConversations ? (
+                  <div className="py-12 text-center text-sm text-[#4E5953]" role="status">
+                    Loading workspace and conversation history...
+                  </div>
+                ) : messages.length === 0 ? (
+                  <div className="py-8 sm:py-14">
+                    <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#1B211E]">
+                      Ask a question about computer networking
+                    </h2>
+                    <p className="mt-2.5 text-sm sm:text-base text-[#4E5953] max-w-2xl leading-relaxed">
+                      Krowten searches across 8 computer networking, wireless, cybersecurity, operating systems, and architecture textbooks, reranks retrieved passages, and returns grounded answers with page citations.
+                    </p>
 
-          {/* Sticky Bottom Terminal Prompt Bar */}
-          <div className="sticky bottom-0 bg-[#0B0C0E] border-t border-[#23272E] px-4 sm:px-7 py-3.5">
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                executeQuery(input);
-              }}
-              className="flex items-center gap-2.5"
-            >
-              <span className="font-mono-tech text-sm text-[#10B981] select-none">
-                &gt;
-              </span>
-              <input
-                type="text"
-                aria-label="Ask any computer networking, wireless, cybersecurity, or OS question"
-                placeholder="Ask any networking or security question (ID / EN) — e.g. Apa bedanya TCP dan UDP? / Explain SYN flood..."
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                disabled={isProcessing}
-                className="flex-1 bg-[#121417] border border-[#23272E] focus:border-[#10B981] px-3.5 py-2 text-sm text-[#ECEEF2] placeholder-[#8E95A2] focus:outline-none disabled:opacity-50"
-              />
-              <button
-                type="submit"
-                disabled={isProcessing || !input.trim()}
-                className="font-mono-tech text-xs uppercase tracking-wider px-4 py-2 bg-[#10B981] text-[#0B0C0E] font-semibold hover:bg-[#34D399] disabled:bg-[#23272E] disabled:text-[#8E95A2] transition-colors shrink-0"
-              >
-                {isProcessing ? "Running..." : "Execute ↵"}
-              </button>
-            </form>
-          </div>
-        </section>
-
-        {/* RIGHT PANE (5/12) — Stage-2 Reranked Textbook Evidence & Corpus Ledger */}
-        <aside className="lg:col-span-5 px-4 sm:px-7 py-6 bg-[#0B0C0E] lg:sticky lg:top-12 lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto scrollbar-subtle self-start">
-          <div className="flex items-baseline justify-between border-b border-[#23272E] pb-3 mb-5">
-            <div className="flex items-baseline gap-6 font-mono-tech text-xs">
-              <button
-                type="button"
-                onClick={() => setMarginView("evidence")}
-                className={`uppercase tracking-wider text-left whitespace-nowrap transition-colors ${
-                  marginView === "evidence"
-                    ? "text-[#10B981] font-semibold"
-                    : "text-[#8E95A2] hover:text-[#ECEEF2]"
-                }`}
-              >
-                Reranked Passages [{activeCitations.length}]
-              </button>
-              <button
-                type="button"
-                onClick={() => setMarginView("corpus")}
-                className={`uppercase tracking-wider text-left whitespace-nowrap transition-colors ${
-                  marginView === "corpus"
-                    ? "text-[#10B981] font-semibold"
-                    : "text-[#8E95A2] hover:text-[#ECEEF2]"
-                }`}
-              >
-                Textbook Corpus [{textbooks.length}]
-              </button>
-            </div>
-          </div>
-
-          {marginView === "evidence" ? (
-            <div>
-              <p className="text-xs text-[#8E95A2] mb-4 leading-relaxed">
-                Verbatim textbook context retrieved from ChromaDB (`K=15`) and re-ordered by Stage-2 BM25 + technical phrase reranking (`N=5`) before being injected into the LLM prompt.
-              </p>
-
-              <div className="divide-y divide-[#23272E]">
-                {activeCitations.map((cit, idx) => {
-                  const isActive = idx === selectedCitationIndex;
-                  const delta = cit.rank_delta || 0;
-                  return (
-                    <div
-                      key={`${cit.chunk_id}-${idx}`}
-                      onClick={() => setSelectedCitationIndex(idx)}
-                      className="py-4 first:pt-0 cursor-pointer group"
-                    >
-                      <div className="flex items-baseline justify-between gap-3 mb-1">
-                        <h3
-                          className={`text-sm font-medium leading-snug transition-colors ${
-                            isActive
-                              ? "text-[#10B981]"
-                              : "text-[#ECEEF2] group-hover:text-[#10B981]"
-                          }`}
+                    <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {SUGGESTED_QUESTIONS.map((item) => (
+                        <button
+                          key={item.label}
+                          type="button"
+                          onClick={() => handleSendMessage(item.prompt)}
+                          className="min-h-[68px] p-4 rounded-xl bg-[#F7F8F5] hover:bg-[#E8EEE7] border border-[#DCE1DC] text-left transition-colors"
                         >
-                          <span className="font-mono-tech text-xs text-[#F59E0B] mr-1.5">
-                            [{cit.final_rank}]
-                          </span>
-                          {cit.book_title}
-                        </h3>
-                        <span className="font-mono-tech text-xs text-[#ECEEF2] shrink-0">
-                          p. {cit.page}
-                        </span>
-                      </div>
-
-                      <div className="font-mono-tech text-[11px] text-[#8E95A2] mb-2">
-                        {cit.authors} · Rerank{" "}
-                        <span className="text-[#ECEEF2]">
-                          {Number(cit.rerank_score).toFixed(2)}
-                        </span>{" "}
-                        (Stage-1 {Number(cit.vector_score).toFixed(2)})
-                        {delta > 0 && (
-                          <span className="text-[#10B981]">
-                            {" "}
-                            · Promoted +{delta} from #{cit.initial_rank}
-                          </span>
-                        )}
-                      </div>
-
-                      <p className="text-xs text-[#CFD4DC]/90 leading-relaxed font-normal bg-[#121417] border border-[#23272E] p-3">
-                        “{cit.excerpt}”
-                      </p>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          ) : (
-            <div>
-              <p className="text-xs text-[#8E95A2] mb-4 leading-relaxed">
-                Indexed across {stats.totalChunksIndexed.toLocaleString()} chunks (`chunk_size=800`, `overlap=80`, `text-embedding-3-small`).
-              </p>
-
-              <div className="divide-y divide-[#23272E]">
-                {textbooks.map((book, idx) => (
-                  <div key={book.sourcePath} className="py-3.5 first:pt-0">
-                    <div className="flex items-baseline justify-between gap-3">
-                      <span className="text-sm font-medium text-[#ECEEF2] leading-snug">
-                        <span className="font-mono-tech text-xs text-[#F59E0B] mr-2">
-                          0{idx + 1}
-                        </span>
-                        {book.shortTitle}
-                      </span>
-                      <span className="font-mono-tech text-xs text-[#10B981] shrink-0">
-                        {book.totalChunks.toLocaleString()}
-                      </span>
-                    </div>
-                    <div className="font-mono-tech text-[11px] text-[#8E95A2] mt-0.5 pl-6">
-                      {book.authors} · {book.domain}
+                          <div className="text-sm font-semibold text-[#1B211E]">
+                            {item.label}
+                          </div>
+                          <div className="text-xs text-[#4E5953] mt-1 leading-snug">
+                            {item.prompt}
+                          </div>
+                        </button>
+                      ))}
                     </div>
                   </div>
-                ))}
+                ) : (
+                  <div className="space-y-8">
+                    {messages.map((msg) => {
+                      const isUser = msg.role === "user";
+                      const citations = msg.citations || [];
+                      const isInspected = inspectedMessageId === msg.id;
+
+                      if (isUser) {
+                        return (
+                          <div key={msg.id} className="flex justify-end">
+                            <div className="max-w-[85%] sm:max-w-[75%] rounded-2xl bg-[#E8EEE7] px-4 py-3 text-sm sm:text-[15px] text-[#1B211E] leading-relaxed">
+                              {msg.content}
+                            </div>
+                          </div>
+                        );
+                      }
+
+                      return (
+                        <article key={msg.id} className="space-y-3">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-sm font-semibold text-[#2D4F40]">
+                              Krowten
+                            </span>
+                            {msg.retrieval_mode && msg.retrieval_mode !== "full_rag" && (
+                              <span className="text-xs font-mono-tech text-[#9A5B13]">
+                                {msg.retrieval_mode === "client_offline"
+                                  ? "Limited offline corpus (135 passages)"
+                                  : "Backend fallback corpus (135 passages)"}
+                              </span>
+                            )}
+                          </div>
+
+                          <MarkdownRenderer content={msg.content} />
+
+                          {citations.length > 0 && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setInspectedMessageId(isInspected ? null : msg.id)
+                              }
+                              aria-expanded={isInspected}
+                              className={`w-full min-h-[56px] px-4 py-3 rounded-xl border text-left flex items-center justify-between gap-3 transition-colors ${
+                                isInspected
+                                  ? "bg-[#E8EEE7] border-[#2D4F40]"
+                                  : "bg-[#F7F8F5] hover:bg-[#E8EEE7]/60 border-[#DCE1DC]"
+                              }`}
+                            >
+                              <div className="min-w-0">
+                                <div className="text-sm font-semibold text-[#1B211E]">
+                                  Sources · {citations.length} retrieved passages
+                                </div>
+                                <div className="text-xs text-[#4E5953] truncate mt-0.5">
+                                  {summarizePrimaryBook(citations)}
+                                </div>
+                              </div>
+                              <ChevronRightIcon className="w-4 h-4 text-[#4E5953] shrink-0" />
+                            </button>
+                          )}
+
+                          <div className="flex flex-wrap items-center gap-1 pt-1">
+                            <button
+                              type="button"
+                              onClick={() => handleCopyMessage(msg)}
+                              className="min-h-[40px] px-2.5 py-1.5 rounded-lg text-xs font-medium text-[#4E5953] hover:text-[#1B211E] hover:bg-[#F4F5F2] flex items-center gap-1.5"
+                            >
+                              {copiedMessageId === msg.id ? (
+                                <>
+                                  <CheckIcon className="w-3.5 h-3.5 text-[#2D6A4F]" />
+                                  <span className="text-[#2D6A4F]">Copied</span>
+                                </>
+                              ) : (
+                                <>
+                                  <CopyIcon />
+                                  <span>Copy</span>
+                                </>
+                              )}
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => handleFeedback(msg, "up")}
+                              aria-label="Mark answer helpful"
+                              aria-pressed={msg.feedback?.rating === "up"}
+                              className={`min-h-[40px] min-w-[40px] px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1 ${
+                                msg.feedback?.rating === "up"
+                                  ? "bg-[#E8EEE7] text-[#2D4F40]"
+                                  : "text-[#4E5953] hover:text-[#1B211E] hover:bg-[#F4F5F2]"
+                              }`}
+                            >
+                              <ThumbUpIcon />
+                              <span>Helpful</span>
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => handleFeedback(msg, "down")}
+                              aria-label="Mark answer unhelpful"
+                              aria-pressed={msg.feedback?.rating === "down"}
+                              className={`min-h-[40px] min-w-[40px] px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1 ${
+                                msg.feedback?.rating === "down"
+                                  ? "bg-[#FEF3F2] text-[#B42318]"
+                                  : "text-[#4E5953] hover:text-[#1B211E] hover:bg-[#F4F5F2]"
+                              }`}
+                            >
+                              <ThumbDownIcon />
+                              <span>Not helpful</span>
+                            </button>
+                          </div>
+                        </article>
+                      );
+                    })}
+
+                    {isSending && (
+                      <div
+                        role="status"
+                        aria-live="polite"
+                        className="p-4 rounded-xl bg-[#F7F8F5] border border-[#DCE1DC] text-sm text-[#4E5953]"
+                      >
+                        Retrieving textbook passages, running Stage-2 reranking, and generating a grounded answer...
+                      </div>
+                    )}
+
+                    {errorState && (
+                      <div
+                        role="alert"
+                        className="p-4 rounded-xl bg-[#FEF3F2] border border-[#B42318]/40 text-sm text-[#B42318] flex flex-wrap items-center justify-between gap-3"
+                      >
+                        <span>{errorState.message}</span>
+                        {errorState.retryQuery && (
+                          <button
+                            type="button"
+                            onClick={() => handleSendMessage(errorState.retryQuery)}
+                            className="min-h-[40px] px-3.5 py-1.5 rounded-lg bg-[#B42318] text-white text-xs font-medium hover:bg-[#911C13]"
+                          >
+                            Retry
+                          </button>
+                        )}
+                      </div>
+                    )}
+
+                    <div ref={messagesEndRef} />
+                  </div>
+                )}
               </div>
             </div>
-          )}
-        </aside>
-      </main>
+
+            <div className="px-4 sm:px-8 pt-3 pb-4 bg-white border-t border-[#DCE1DC] shrink-0">
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleSendMessage(input);
+                }}
+                className="max-w-3xl mx-auto flex items-center gap-2 rounded-xl border border-[#7B8680] bg-white px-3 py-1.5 focus-within:border-[#2D4F40]"
+              >
+                <label htmlFor="chat-composer" className="sr-only">
+                  Ask a follow-up question
+                </label>
+                <input
+                  id="chat-composer"
+                  ref={composerRef}
+                  type="text"
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  disabled={isSending}
+                  placeholder="Ask a follow-up question..."
+                  className="flex-1 min-h-[44px] bg-transparent text-sm sm:text-[15px] text-[#1B211E] placeholder-[#4E5953] focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  disabled={isSending || !input.trim()}
+                  aria-label="Send question"
+                  className="min-h-[44px] min-w-[44px] rounded-lg bg-[#2D4F40] hover:bg-[#213D31] disabled:bg-[#DCE1DC] disabled:text-[#4E5953] text-white flex items-center justify-center transition-colors shrink-0"
+                >
+                  <ArrowUpIcon className="w-4 h-4" />
+                </button>
+              </form>
+
+              <footer className="max-w-3xl mx-auto mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#4E5953]">
+                <span>Krowten Academic RAG · FastAPI, SQLite, ChromaDB, and Stage-2 Reranking</span>
+                <a
+                  href="https://github.com/tonimurfid/chatbot_matkul_network"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline hover:text-[#1B211E]"
+                >
+                  Repository
+                </a>
+              </footer>
+            </div>
+          </main>
+
+          <SourcesDrawer
+            isOpen={Boolean(inspectedMessage)}
+            onClose={() => setInspectedMessageId(null)}
+            message={inspectedMessage}
+          />
+        </div>
+      </div>
+
+      <SettingsModal
+        isOpen={isSettingsOpen}
+        onClose={() => setIsSettingsOpen(false)}
+        apiBaseUrl={apiBaseUrl}
+        onSaveApiBaseUrl={handleSaveApiBaseUrl}
+        connectionStatus={connectionStatus}
+        healthInfo={healthInfo}
+        allowOfflineFallback={allowOfflineFallback}
+        onToggleOfflineFallback={setAllowOfflineFallback}
+        sessionId={sessionId}
+        onResetSession={handleResetSession}
+        onRetryConnection={() => loadWorkspace(apiBaseUrl)}
+      />
     </div>
   );
 }
-
-export default App;

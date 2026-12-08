@@ -289,7 +289,7 @@ export function runClientSideRag(queryText, topK = 15, topN = 5) {
       vector_score: item.vector_score,
       rerank_score: Number(rerankScore.toFixed(4)),
       initial_rank: item.initial_rank,
-      formatted_citation: `${item.chunk.bookTitle} — Page ${item.chunk.page}`
+      formatted_citation: `${item.chunk.bookTitle} (Page ${item.chunk.page})`
     };
   });
 
@@ -357,8 +357,8 @@ Before application data flows, client and server synchronize initial sequence nu
 ### 2. TCP Congestion Control State Machine (\`cwnd\` & \`ssthresh\`)
 TCP senders probe available bottleneck link capacity dynamically by adjusting the congestion window (\`cwnd\`) across three phases ${c1}:
 
-- **Slow Start (Exponential Growth)**: Begins at \`cwnd = 1 MSS\` (or \`10 MSS\`) and increases \`cwnd\` by \`1 MSS\` on every newly acknowledged segment—doubling \`cwnd\` every \`RTT\` until \`cwnd >= ssthresh\` or a loss event occurs.
-- **Congestion Avoidance (AIMD — Additive Increase, Multiplicative Decrease)**: Once \`cwnd >= ssthresh\`, TCP grows \`cwnd\` linearly by \`1 MSS\` per \`RTT\` (\`cwnd += MSS * (MSS / cwnd)\`).
+- **Slow Start (Exponential Growth)**: Begins at \`cwnd = 1 MSS\` (or \`10 MSS\`) and increases \`cwnd\` by \`1 MSS\` on every newly acknowledged segment, doubling \`cwnd\` every \`RTT\` until \`cwnd >= ssthresh\` or a loss event occurs.
+- **Congestion Avoidance (AIMD: Additive Increase, Multiplicative Decrease)**: Once \`cwnd >= ssthresh\`, TCP grows \`cwnd\` linearly by \`1 MSS\` per \`RTT\` (\`cwnd += MSS * (MSS / cwnd)\`).
 - **Fast Retransmit & Fast Recovery**:
   - **3 Duplicate ACKs**: Indicates mild packet loss while segments still arrive; sets \`ssthresh = cwnd / 2\`, \`cwnd = ssthresh + 3 MSS\`, and retransmits the missing segment immediately without waiting for RTO timeout.
   - **RTO Timeout**: Indicates severe congestion; resets \`ssthresh = cwnd / 2\` and drops \`cwnd = 1 MSS\` back into **Slow Start** ${c2}.`;
@@ -544,7 +544,7 @@ A deadlock state occurs only when all **four necessary conditions** hold simulta
     })
     .join("\n\n");
 
-  return `## Grounded Academic Synthesis — Stage-2 Reranked Context
+  return `## Grounded Academic Synthesis (Stage-2 Reranked Context)
 
 Query analyzed across **11,326 indexed textbook chunks** (\`Stage-1 Top-15 → Stage-2 Reranker Top-5\`). The highest-precision passages retrieved for **"${queryText}"** originate from **${citations[0]?.book_title || "Computer Networking"}** ${c0} and **${citations[1]?.book_title || "Academic Corpus"}** ${c1}:
 

@@ -1,0 +1,269 @@
+"""
+Comprehensive Backend API, SQLite Persistence, Session Isolation & RAG Tests for Krowten V3.
+"""
+
+from __future__ import annotations
+
+from types import SimpleNamespace
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy.orm import sessionmaker
+
+from backend.database import Base, _build_engine, get_db, init_db
+from backend.services import rag_service
+import server
+
+
+@pytest.fixture()
+def test_client(tmp_path, monkeypatch):
+    """Create an isolated file-backed SQLite DB per test so persistence across restarts is verifiable."""
+    db_file = tmp_path / "krowten_test.db"
+    db_url = f"sqlite:///{db_file}"
+    test_engine = _build_engine(db_url)
+    TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=test_engine, future=True)
+    init_db(target_engine=test_engine)
+
+    def _override_get_db():
+        db = TestingSessionLocal()
+        try:
+            yield db
+        finally:
+            db.close()
+
+    server.app.dependency_overrides[get_db] = _override_get_db
+    rag_service.reset_runtime_caches()
+
+    # Deterministic mocked vector DB and LLM for fast, reliable automated tests
+    class MockVectorDB:
+        def similarity_search_with_score(self, query_text, k=15):
+            return [
+                (
+                    SimpleNamespace(
+                        page_content=(
+                            "TCP establishes a connection using a three-way handshake: "
+                            "client sends SYN, server replies SYN-ACK, client sends ACK."
+                        ),
+                        metadata={
+                            "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:256:1",
+                            "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+                            "page": 256,
+                        },
+                    ),
+                    0.87,
+                ),
+                (
+                    SimpleNamespace(
+                        page_content=(
+                            "OSPF is an intra-AS link-state routing protocol using Dijkstra's algorithm, "
+                            "while BGP is an inter-AS path-vector protocol."
+                        ),
+                        metadata={
+                            "id": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf:425:0",
+                            "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf",
+                            "page": 425,
+                        },
+                    ),
+                    0.72,
+                ),
+            ]
+
+    class MockLLM:
+        class chat:
+            class completions:
+                @staticmethod
+                def create(**kwargs):
+                    return SimpleNamespace(
+                        choices=[
+                            SimpleNamespace(
+                                message=SimpleNamespace(
+                                    content=(
+                                        "TCP establishes a connection through a three-way handshake "
+                                        "(SYN, SYN-ACK, ACK) [1]."
+                                    )
+                                )
+                            )
+                        ]
+                    )
+
+    monkeypatch.setattr(rag_service, "get_vector_db", lambda: MockVectorDB())
+    monkeypatch.setattr(rag_service, "get_llm_client", lambda: MockLLM())
+
+    client = TestClient(server.app)
+    yield client, db_url, test_engine
+
+    server.app.dependency_overrides.clear()
+    test_engine.dispose()
+
+
+def test_health_and_corpus_endpoints(test_client):
+    client, _, _ = test_client
+    health = client.get("/health")
+    assert health.status_code == 200
+    body = health.json()
+    assert body["status"] == "ok"
+    assert body["database_connected"] is True
+    assert body["total_indexed_chunks"] == 11326
+
+    corpus = client.get("/corpus")
+    assert corpus.status_code == 200
+    assert len(corpus.json()["books"]) == 8
+
+
+def test_conversation_full_crud_and_cascade_delete(test_client):
+    client, _, _ = test_client
+    headers = {"X-Session-Id": "session-alpha-01"}
+
+    # Create
+    create_resp = client.post("/conversations", json={"title": "New conversation"}, headers=headers)
+    assert create_resp.status_code == 201
+    conv_id = create_resp.json()["id"]
+    assert create_resp.json()["title"] == "New conversation"
+
+    # List
+    list_resp = client.get("/conversations", headers=headers)
+    assert list_resp.status_code == 200
+    assert len(list_resp.json()) == 1
+
+    # Send message (auto-titles conversation & persists user + assistant messages)
+    msg_resp = client.post(
+        f"/conversations/{conv_id}/messages",
+        json={"content": "How does TCP establish a connection?"},
+        headers=headers,
+    )
+    assert msg_resp.status_code == 201
+    payload = msg_resp.json()
+    assert payload["conversation"]["title"] == "How does TCP establish a connection?"
+    assert payload["conversation"]["message_count"] == 2
+    assert payload["user_message"]["role"] == "user"
+    assert payload["assistant_message"]["role"] == "assistant"
+    assert payload["assistant_message"]["retrieval_mode"] == "full_rag"
+    assert len(payload["assistant_message"]["citations"]) >= 1
+    assistant_msg_id = payload["assistant_message"]["id"]
+
+    # Retrieve detail & messages
+    detail_resp = client.get(f"/conversations/{conv_id}", headers=headers)
+    assert detail_resp.status_code == 200
+    assert len(detail_resp.json()["messages"]) == 2
+
+    msgs_resp = client.get(f"/conversations/{conv_id}/messages", headers=headers)
+    assert msgs_resp.status_code == 200
+    assert len(msgs_resp.json()) == 2
+
+    # Feedback persistence + update
+    fb_resp = client.post(
+        f"/messages/{assistant_msg_id}/feedback",
+        json={"rating": "up", "comment": "Clear citation to Kurose p. 256"},
+        headers=headers,
+    )
+    assert fb_resp.status_code == 201
+    assert fb_resp.json()["rating"] == "up"
+
+    fb_list = client.get(f"/messages/{assistant_msg_id}/feedback", headers=headers)
+    assert fb_list.status_code == 200
+    assert len(fb_list.json()) == 1
+
+    # Rename
+    rename_resp = client.patch(
+        f"/conversations/{conv_id}",
+        json={"title": "TCP handshake"},
+        headers=headers,
+    )
+    assert rename_resp.status_code == 200
+    assert rename_resp.json()["title"] == "TCP handshake"
+
+    # Delete (cascades messages and feedback)
+    del_resp = client.delete(f"/conversations/{conv_id}", headers=headers)
+    assert del_resp.status_code == 204
+
+    assert client.get(f"/conversations/{conv_id}", headers=headers).status_code == 404
+    assert client.get(f"/messages/{assistant_msg_id}/feedback", headers=headers).status_code == 404
+
+
+def test_session_isolation_prevents_cross_user_access(test_client):
+    client, _, _ = test_client
+    alice = {"X-Session-Id": "alice-session-01"}
+    bob = {"X-Session-Id": "bob-session-02"}
+
+    conv_id = client.post("/conversations", json={"title": "Alice private chat"}, headers=alice).json()["id"]
+
+    # Bob cannot list, read, rename, post to, or delete Alice's conversation
+    assert client.get("/conversations", headers=bob).json() == []
+    assert client.get(f"/conversations/{conv_id}", headers=bob).status_code == 404
+    assert client.patch(f"/conversations/{conv_id}", json={"title": "Hacked"}, headers=bob).status_code == 404
+    assert client.delete(f"/conversations/{conv_id}", headers=bob).status_code == 404
+
+
+def test_validation_and_invalid_ids(test_client):
+    client, _, _ = test_client
+    headers = {"X-Session-Id": "session-valid-01"}
+
+    # Invalid session ID format
+    assert client.get("/conversations", headers={"X-Session-Id": "bad; DROP TABLE"}).status_code == 400
+
+    # Non-existent conversation
+    assert client.get("/conversations/non-existent-id", headers=headers).status_code == 404
+
+    # Empty message rejected by Pydantic validation
+    conv_id = client.post("/conversations", json={"title": "Test"}, headers=headers).json()["id"]
+    assert client.post(f"/conversations/{conv_id}/messages", json={"content": "   "}, headers=headers).status_code == 422
+
+    # Empty rename rejected
+    assert client.patch(f"/conversations/{conv_id}", json={"title": "   "}, headers=headers).status_code == 422
+
+    # Invalid feedback rating rejected
+    assert client.post("/messages/missing-id/feedback", json={"rating": "maybe"}, headers=headers).status_code == 422
+
+
+def test_database_persists_across_engine_restart(test_client):
+    client, db_url, first_engine = test_client
+    headers = {"X-Session-Id": "persist-session-01"}
+
+    conv_id = client.post("/conversations", json={"title": "Restart test"}, headers=headers).json()["id"]
+    client.post(
+        f"/conversations/{conv_id}/messages",
+        json={"content": "Explain OSPF vs BGP"},
+        headers=headers,
+    )
+
+    # Simulate backend restart by disposing engine and binding a fresh SQLAlchemy engine to the same SQLite file
+    first_engine.dispose()
+    restarted_engine = _build_engine(db_url)
+    RestartedSession = sessionmaker(autocommit=False, autoflush=False, bind=restarted_engine, future=True)
+
+    def _restarted_db():
+        db = RestartedSession()
+        try:
+            yield db
+        finally:
+            db.close()
+
+    server.app.dependency_overrides[get_db] = _restarted_db
+    detail = client.get(f"/conversations/{conv_id}", headers=headers)
+    assert detail.status_code == 200
+    assert detail.json()["title"] == "Restart test"
+    assert len(detail.json()["messages"]) == 2
+    restarted_engine.dispose()
+
+
+def test_llm_failure_gracefully_returns_deterministic_fallback(test_client, monkeypatch):
+    client, _, _ = test_client
+    headers = {"X-Session-Id": "fallback-session-01"}
+
+    class FailingLLM:
+        class chat:
+            class completions:
+                @staticmethod
+                def create(**kwargs):
+                    raise RuntimeError("Upstream LLM timeout")
+
+    monkeypatch.setattr(rag_service, "get_llm_client", lambda: FailingLLM())
+    conv_id = client.post("/conversations", json={"title": "Fallback test"}, headers=headers).json()["id"]
+    resp = client.post(
+        f"/conversations/{conv_id}/messages",
+        json={"content": "How does TCP handshake work?"},
+        headers=headers,
+    )
+    assert resp.status_code == 201
+    assistant_msg = resp.json()["assistant_message"]
+    assert assistant_msg["telemetry"]["generation_mode"] == "deterministic_fallback"
+    assert "Grounded textbook summary" in assistant_msg["content"]

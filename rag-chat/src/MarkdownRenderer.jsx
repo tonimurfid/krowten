@@ -6,7 +6,7 @@ import "highlight.js/styles/github-dark.css";
 
 const MarkdownRenderer = ({ content }) => {
   return (
-    <div className="editorial-markdown overflow-x-hidden">
+    <div className="academic-markdown overflow-x-hidden">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         rehypePlugins={[rehypeHighlight]}
