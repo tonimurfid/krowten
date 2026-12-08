@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import json
 import re
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response, status
+from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
 from backend.config import settings
@@ -22,7 +24,7 @@ from backend.schemas import (
     SendMessageResponse,
 )
 from backend.services import conversation_service
-from backend.services.rag_service import check_rate_limit, execute_rag_pipeline
+from backend.services.rag_service import check_rate_limit, execute_rag_pipeline, stream_rag_pipeline
 
 router = APIRouter(prefix="/conversations", tags=["conversations"])
 
@@ -157,4 +159,61 @@ async def post_conversation_message(
         conversation=summary,
         user_message=user_msg,
         assistant_message=assistant_msg,
+    )
+
+
+@router.post("/{conversation_id}/messages/stream")
+async def post_conversation_message_stream(
+    conversation_id: str,
+    payload: MessageCreate,
+    request: Request,
+    db: Session = Depends(get_db),
+    session_id: str = Depends(resolve_session_id),
+):
+    """Stream assistant tokens over Server-Sent Events (SSE) and persist the final exchange to SQLite."""
+    client_ip = request.client.host if request.client else "127.0.0.1"
+    if not check_rate_limit(client_ip):
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Rate limit reached for this session. Please wait before sending more queries.",
+        )
+
+    conv = conversation_service.get_conversation_orm(db, conversation_id, session_id)
+    if not conv:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Conversation not found.")
+
+    history = [{"role": m.role, "content": m.content} for m in conv.messages]
+
+    async def event_generator():
+        async for event in stream_rag_pipeline(
+            query_text=payload.content,
+            history=history,
+            top_k=payload.top_k,
+            top_n=payload.top_n,
+        ):
+            if event["type"] in ("meta", "token"):
+                yield f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
+            elif event["type"] == "complete":
+                summary, user_msg, assistant_msg = conversation_service.append_exchange(
+                    db=db,
+                    conv=conv,
+                    user_content=payload.content,
+                    rag_result=event["result"],
+                )
+                done_payload = {
+                    "type": "done",
+                    "conversation": summary.model_dump(mode="json"),
+                    "user_message": user_msg.model_dump(mode="json"),
+                    "assistant_message": assistant_msg.model_dump(mode="json"),
+                }
+                yield f"data: {json.dumps(done_payload, ensure_ascii=False)}\n\n"
+
+    return StreamingResponse(
+        event_generator(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no",
+        },
     )

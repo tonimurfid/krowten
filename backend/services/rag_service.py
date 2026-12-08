@@ -470,3 +470,216 @@ def get_corpus_info() -> Dict[str, Any]:
         "fallback_subset_chunks": len(_load_fallback_chunks()),
         "books": books,
     }
+
+
+async def stream_rag_pipeline(
+    query_text: str,
+    history: Optional[List[Dict[str, str]]] = None,
+    top_k: Optional[int] = None,
+    top_n: Optional[int] = None,
+    vector_db_override: Any = None,
+    llm_client_override: Any = None,
+):
+    """
+    Async generator yielding SSE event dicts (`meta`, `token`, `complete`) for real
+    token-by-token streaming from OpenAI-compatible LLMs (e.g. DeepSeek `deepseek-flash`).
+    """
+    k = top_k or settings.stage1_top_k
+    n = top_n or settings.stage2_top_n
+    history = history or []
+    retrieval_query = _build_retrieval_query(query_text, history)
+
+    t_start = time.perf_counter()
+    t_ret0 = time.perf_counter()
+    retrieval_mode = "full_rag"
+    retrieval_warning: Optional[str] = None
+    raw_candidates: List[Tuple[Any, float]] = []
+
+    try:
+        db = vector_db_override if vector_db_override is not None else get_vector_db()
+        raw_candidates = await asyncio.to_thread(
+            db.similarity_search_with_score,
+            retrieval_query,
+            k=k,
+        )
+    except Exception as exc:
+        logger.warning("ChromaDB retrieval unavailable during stream, falling back to 135-passage corpus: %s", exc)
+        retrieval_mode = "fallback_corpus"
+        retrieval_warning = "ChromaDB embedding retrieval unavailable; used 135-passage subset."
+        raw_candidates = _retrieve_from_fallback_corpus(retrieval_query, top_k=k)
+
+    retrieval_ms = round((time.perf_counter() - t_ret0) * 1000.0, 2)
+
+    reranked_raw, rerank_telemetry = rerank_candidates(
+        query=retrieval_query,
+        raw_candidates=raw_candidates,
+        top_n=n,
+    )
+    reranked_chunks = _filter_relevant_chunks(retrieval_query, reranked_raw)
+
+    if not reranked_chunks:
+        refusal = _out_of_domain_message(query_text)
+        total_elapsed = round(time.perf_counter() - t_start, 3)
+        yield {"type": "meta", "retrieval_mode": "no_relevant_context", "citations": []}
+        yield {"type": "token", "delta": refusal}
+        yield {
+            "type": "complete",
+            "result": {
+                "response": refusal,
+                "sources": [],
+                "citations": [],
+                "response_time": total_elapsed,
+                "retrieval_mode": "no_relevant_context",
+                "model": "relevance-gate",
+                "cached": False,
+                "telemetry": {
+                    **rerank_telemetry,
+                    "top_n": 0,
+                    "retrieval_mode": "no_relevant_context",
+                    "generation_mode": "relevance_gate_refusal",
+                    "retrieval_ms": retrieval_ms,
+                    "generation_ms": 0.0,
+                    "total_ms": round(total_elapsed * 1000.0, 2),
+                    "llm_model": "relevance-gate",
+                    "cached": False,
+                },
+            },
+        }
+        return
+
+    citations = [c.to_dict() for c in reranked_chunks]
+    sources = [c.chunk_id for c in reranked_chunks]
+    yield {
+        "type": "meta",
+        "retrieval_mode": retrieval_mode,
+        "citations": citations,
+    }
+
+    context_blocks = [
+        f"[{c.final_rank}] {c.book_title} (Page {c.page}, rerank={c.rerank_score:.2f})\n{c.content}"
+        for c in reranked_chunks
+    ]
+    user_prompt = USER_PROMPT_TEMPLATE.format(
+        context="\n\n---\n\n".join(context_blocks),
+        question=query_text,
+    )
+
+    messages_payload: List[Dict[str, str]] = [{"role": "system", "content": SYSTEM_PROMPT}]
+    for prev in history[-settings.history_window :]:
+        if prev.get("role") in ("user", "assistant") and prev.get("content"):
+            messages_payload.append({"role": prev["role"], "content": prev["content"][:1500]})
+    messages_payload.append({"role": "user", "content": user_prompt})
+
+    t_gen0 = time.perf_counter()
+    generation_mode = "live_llm"
+    model_name = os.getenv(
+        "LLM_MODEL",
+        "openai" if not (os.getenv("API_KEY") or os.getenv("DEEPSEEK_API_KEY")) else settings.llm_model,
+    )
+    accumulated: List[str] = []
+    token_usage: Dict[str, int] = {}
+
+    queue: asyncio.Queue[Optional[Dict[str, Any]]] = asyncio.Queue()
+    loop = asyncio.get_running_loop()
+
+    def _produce_stream():
+        try:
+            client = llm_client_override if llm_client_override is not None else get_llm_client()
+            stream = client.chat.completions.create(
+                model=model_name,
+                messages=messages_payload,
+                temperature=0.2,
+                max_tokens=settings.llm_max_tokens,
+                stream=True,
+                stream_options={"include_usage": True},
+            )
+            for chunk in stream:
+                usage_obj = getattr(chunk, "usage", None)
+                if usage_obj is not None:
+                    loop.call_soon_threadsafe(
+                        queue.put_nowait,
+                        {
+                            "usage": {
+                                "prompt_tokens": int(getattr(usage_obj, "prompt_tokens", 0) or 0),
+                                "completion_tokens": int(getattr(usage_obj, "completion_tokens", 0) or 0),
+                                "cache_hit_tokens": int(getattr(usage_obj, "prompt_cache_hit_tokens", 0) or 0),
+                            }
+                        },
+                    )
+                choices = getattr(chunk, "choices", None) or []
+                if choices:
+                    delta_obj = getattr(choices[0], "delta", None)
+                    delta_text = getattr(delta_obj, "content", None) if delta_obj else None
+                    if delta_text:
+                        loop.call_soon_threadsafe(queue.put_nowait, {"delta": delta_text})
+            loop.call_soon_threadsafe(queue.put_nowait, None)
+        except Exception as exc:
+            loop.call_soon_threadsafe(queue.put_nowait, {"error": str(exc)})
+
+    producer_task = asyncio.create_task(asyncio.to_thread(_produce_stream))
+    stream_error: Optional[str] = None
+
+    while True:
+        item = await queue.get()
+        if item is None:
+            break
+        if "error" in item:
+            stream_error = item["error"]
+            break
+        if "usage" in item:
+            token_usage = item["usage"]
+            continue
+        if "delta" in item:
+            accumulated.append(item["delta"])
+            yield {"type": "token", "delta": item["delta"]}
+
+    await producer_task
+
+    response_text = "".join(accumulated).strip()
+    if stream_error or not response_text:
+        logger.warning("Primary LLM stream failed (%s); falling back.", stream_error)
+        free_reply = await asyncio.to_thread(_call_free_llm_fallback, messages_payload)
+        if free_reply:
+            generation_mode = "live_llm_free_fallback"
+            model_name = "openai (free-fallback)"
+            response_text = free_reply
+        else:
+            generation_mode = "deterministic_fallback"
+            model_name = "deterministic-grounded-summary"
+            response_text = _synthesize_deterministic_answer(query_text, reranked_chunks, retrieval_mode)
+        if not accumulated:
+            yield {"type": "token", "delta": response_text}
+
+    generation_ms = round((time.perf_counter() - t_gen0) * 1000.0, 2)
+    total_elapsed = round(time.perf_counter() - t_start, 3)
+
+    telemetry = {
+        **rerank_telemetry,
+        "top_n": len(reranked_chunks),
+        "retrieval_mode": retrieval_mode,
+        "generation_mode": generation_mode,
+        "retrieval_ms": retrieval_ms,
+        "generation_ms": generation_ms,
+        "total_ms": round(total_elapsed * 1000.0, 2),
+        "llm_model": model_name,
+        "streamed": True,
+        "cached": False,
+    }
+    if token_usage:
+        telemetry["token_usage"] = token_usage
+    if retrieval_warning:
+        telemetry["warning"] = retrieval_warning
+
+    yield {
+        "type": "complete",
+        "result": {
+            "response": response_text,
+            "sources": sources,
+            "citations": citations,
+            "response_time": total_elapsed,
+            "retrieval_mode": retrieval_mode,
+            "model": model_name,
+            "cached": False,
+            "telemetry": telemetry,
+        },
+    }

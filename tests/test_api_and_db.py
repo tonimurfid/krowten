@@ -402,3 +402,58 @@ def test_google_auth_config_and_token_exchange(test_client, monkeypatch):
     assert me.json()["email"] == "tonii.google@gmail.com"
 
 
+def test_sse_token_streaming_endpoint_streams_and_persists(test_client, monkeypatch):
+    import json
+    from types import SimpleNamespace
+
+    client, _, _ = test_client
+    headers = {"X-Session-Id": "stream-session-01"}
+
+    class MockStreamingLLM:
+        class chat:
+            class completions:
+                @staticmethod
+                def create(**kwargs):
+                    assert kwargs.get("stream") is True
+                    return iter([
+                        SimpleNamespace(
+                            choices=[SimpleNamespace(delta=SimpleNamespace(content="TCP uses "))],
+                            usage=None,
+                        ),
+                        SimpleNamespace(
+                            choices=[SimpleNamespace(delta=SimpleNamespace(content="SYN, SYN-ACK, and ACK [1]."))],
+                            usage=SimpleNamespace(prompt_tokens=100, completion_tokens=12, prompt_cache_hit_tokens=0),
+                        ),
+                    ])
+
+    monkeypatch.setattr(rag_service, "get_llm_client", lambda: MockStreamingLLM())
+    conv_id = client.post("/conversations", json={"title": "New conversation"}, headers=headers).json()["id"]
+
+    with client.stream(
+        "POST",
+        f"/conversations/{conv_id}/messages/stream",
+        json={"content": "How does TCP handshake work?"},
+        headers=headers,
+    ) as resp:
+        assert resp.status_code == 200
+        assert "text/event-stream" in resp.headers.get("content-type", "")
+        events = []
+        for raw_line in resp.iter_lines():
+            if raw_line.startswith("data:"):
+                events.append(json.loads(raw_line[5:].strip()))
+
+    event_types = [e["type"] for e in events]
+    assert "meta" in event_types
+    assert event_types.count("token") == 2
+    assert event_types[-1] == "done"
+    done_evt = events[-1]
+    assert done_evt["assistant_message"]["content"] == "TCP uses SYN, SYN-ACK, and ACK [1]."
+    assert done_evt["assistant_message"]["telemetry"]["streamed"] is True
+
+    # Confirm persisted in SQLite
+    saved = client.get(f"/conversations/{conv_id}", headers=headers).json()
+    assert len(saved["messages"]) == 2
+    assert saved["messages"][1]["content"] == "TCP uses SYN, SYN-ACK, and ACK [1]."
+
+
+

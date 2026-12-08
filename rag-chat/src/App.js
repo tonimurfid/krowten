@@ -244,6 +244,7 @@ export default function App() {
     setMessages((prev) => [...prev, optimisticUserMsg]);
 
     if (connectionStatus === "connected") {
+      const tempAssistantId = `temp-asst-${Date.now()}`;
       try {
         let targetConvId = activeConversationId;
         if (!targetConvId || targetConvId.startsWith("offline-")) {
@@ -253,18 +254,82 @@ export default function App() {
           setConversations((prev) => [created, ...prev.filter((c) => !c.id.startsWith("offline-"))]);
         }
 
-        const result = await apiClient.sendMessage(apiBaseUrl, targetConvId, queryText);
-        setMessages((prev) => [
-          ...prev.filter((m) => m.id !== optimisticUserMsg.id),
-          result.user_message,
-          result.assistant_message,
-        ]);
-        setConversations((prev) => {
-          const withoutCurrent = prev.filter((c) => c.id !== result.conversation.id);
-          return [result.conversation, ...withoutCurrent];
-        });
+        if (typeof apiClient.sendMessageStream === "function") {
+          setMessages((prev) => [
+            ...prev,
+            {
+              id: tempAssistantId,
+              role: "assistant",
+              content: "",
+              citations: [],
+              retrieval_mode: null,
+              isStreaming: true,
+              created_at: new Date().toISOString(),
+            },
+          ]);
+
+          const doneResult = await apiClient.sendMessageStream(
+            apiBaseUrl,
+            targetConvId,
+            queryText,
+            {
+              onMeta: (metaEvt) => {
+                setMessages((prev) =>
+                  prev.map((m) =>
+                    m.id === tempAssistantId
+                      ? {
+                          ...m,
+                          retrieval_mode: metaEvt.retrieval_mode,
+                          citations: metaEvt.citations || [],
+                        }
+                      : m
+                  )
+                );
+              },
+              onToken: (delta) => {
+                setMessages((prev) =>
+                  prev.map((m) =>
+                    m.id === tempAssistantId
+                      ? { ...m, content: (m.content || "") + delta }
+                      : m
+                  )
+                );
+                messagesEndRef.current?.scrollIntoView({ behavior: "auto" });
+              },
+            }
+          );
+
+          if (doneResult && doneResult.assistant_message) {
+            setMessages((prev) => [
+              ...prev.filter(
+                (m) => m.id !== optimisticUserMsg.id && m.id !== tempAssistantId
+              ),
+              doneResult.user_message,
+              doneResult.assistant_message,
+            ]);
+            setConversations((prev) => {
+              const withoutCurrent = prev.filter(
+                (c) => c.id !== doneResult.conversation.id
+              );
+              return [doneResult.conversation, ...withoutCurrent];
+            });
+          }
+        } else {
+          const result = await apiClient.sendMessage(apiBaseUrl, targetConvId, queryText);
+          setMessages((prev) => [
+            ...prev.filter((m) => m.id !== optimisticUserMsg.id),
+            result.user_message,
+            result.assistant_message,
+          ]);
+          setConversations((prev) => {
+            const withoutCurrent = prev.filter((c) => c.id !== result.conversation.id);
+            return [result.conversation, ...withoutCurrent];
+          });
+        }
       } catch (err) {
-        setMessages((prev) => prev.filter((m) => m.id !== optimisticUserMsg.id));
+        setMessages((prev) =>
+          prev.filter((m) => m.id !== optimisticUserMsg.id && m.id !== tempAssistantId)
+        );
         setErrorState({
           message:
             err.message ||

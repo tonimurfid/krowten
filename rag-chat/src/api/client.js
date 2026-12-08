@@ -166,6 +166,72 @@ export const apiClient = {
       30000
     );
   },
+  async sendMessageStream(baseUrl, conversationId, content, { onMeta, onToken, onDone } = {}) {
+    const sessionId = getOrCreateSessionId();
+    const token = getAuthToken();
+    const authHeaders = token ? { Authorization: `Bearer ${token}` } : {};
+
+    const resp = await fetch(`${baseUrl}/conversations/${conversationId}/messages/stream`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Session-Id": sessionId,
+        ...authHeaders,
+      },
+      body: JSON.stringify({ content }),
+    });
+
+    if (!resp.ok) {
+      const data = await resp.json().catch(() => null);
+      const detail = data?.detail || `Stream request failed with status ${resp.status}`;
+      throw new Error(typeof detail === "string" ? detail : JSON.stringify(detail));
+    }
+
+    if (!resp.body || typeof resp.body.getReader !== "function") {
+      throw new Error("Streaming reader is unavailable in this browser.");
+    }
+
+    const reader = resp.body.getReader();
+    const decoder = new TextDecoder("utf-8");
+    let buffer = "";
+    let finalDone = null;
+
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+
+      buffer += decoder.decode(value, { stream: true });
+      const frames = buffer.split("\n\n");
+      buffer = frames.pop() || "";
+
+      for (const frame of frames) {
+        const line = frame
+          .split("\n")
+          .find((l) => l.startsWith("data:"));
+        if (!line) continue;
+        const jsonStr = line.slice(5).trim();
+        if (!jsonStr) continue;
+
+        let evt = null;
+        try {
+          evt = JSON.parse(jsonStr);
+        } catch (_parseErr) {
+          continue;
+        }
+
+        if (evt.type === "meta" && onMeta) {
+          onMeta(evt);
+        } else if (evt.type === "token" && onToken) {
+          onToken(evt.delta || "");
+        } else if (evt.type === "done") {
+          finalDone = evt;
+          if (onDone) onDone(evt);
+        }
+      }
+    }
+
+    return finalDone;
+  },
   submitFeedback(baseUrl, messageId, rating, comment = null) {
     return requestJson(
       baseUrl,
