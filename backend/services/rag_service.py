@@ -385,8 +385,9 @@ async def execute_rag_pipeline(
     # Stage 3: Grounded LLM generation -> Free Live LLM fallback -> Deterministic fallback
     t_gen0 = time.perf_counter()
     generation_mode = "live_llm"
-    model_name = os.getenv("LLM_MODEL", "openai" if not os.getenv("API_KEY") else settings.llm_model)
+    model_name = os.getenv("LLM_MODEL", "openai" if not (os.getenv("API_KEY") or os.getenv("DEEPSEEK_API_KEY")) else settings.llm_model)
     response_text = ""
+    token_usage: Dict[str, int] = {}
 
     try:
         client = llm_client_override if llm_client_override is not None else get_llm_client()
@@ -394,11 +395,20 @@ async def execute_rag_pipeline(
             client.chat.completions.create,
             model=model_name,
             messages=messages_payload,
+            temperature=0.2,
+            max_tokens=settings.llm_max_tokens,
             stream=False,
         )
         response_text = (completion.choices[0].message.content or "").strip()
         if not response_text:
             raise ValueError("LLM returned an empty response.")
+        usage_obj = getattr(completion, "usage", None)
+        if usage_obj is not None:
+            token_usage = {
+                "prompt_tokens": int(getattr(usage_obj, "prompt_tokens", 0) or 0),
+                "completion_tokens": int(getattr(usage_obj, "completion_tokens", 0) or 0),
+                "cache_hit_tokens": int(getattr(usage_obj, "prompt_cache_hit_tokens", 0) or 0),
+            }
     except Exception as exc:
         logger.warning("Primary LLM generation failed (%s); attempting free live LLM fallback.", exc)
         free_reply = await asyncio.to_thread(_call_free_llm_fallback, messages_payload)
@@ -427,6 +437,8 @@ async def execute_rag_pipeline(
         "llm_model": model_name,
         "cached": False,
     }
+    if token_usage:
+        telemetry["token_usage"] = token_usage
     if retrieval_warning:
         telemetry["warning"] = retrieval_warning
 

@@ -38,12 +38,15 @@ class Settings:
     history_window: int = field(default_factory=lambda: int(os.getenv("HISTORY_WINDOW", "6")))
 
     # LLM provider & timeouts
-    llm_model: str = field(default_factory=lambda: os.getenv("LLM_MODEL", "deepseek-chat"))
+    llm_model: str = field(default_factory=lambda: os.getenv("LLM_MODEL", "deepseek-flash"))
     llm_base_url: str = field(
         default_factory=lambda: os.getenv("LLM_BASE_URL", "https://api.deepseek.com")
     )
     llm_timeout_sec: float = field(
         default_factory=lambda: float(os.getenv("LLM_TIMEOUT_SEC", "20.0"))
+    )
+    llm_max_tokens: int = field(
+        default_factory=lambda: int(os.getenv("LLM_MAX_TOKENS", "1024"))
     )
 
     # Security & rate limiting
