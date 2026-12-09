@@ -24,7 +24,11 @@ export function getDefaultApiBaseUrl() {
   const envBase =
     process.env.REACT_APP_API_BASE_URL ||
     (process.env.REACT_APP_API_URL || "").replace(/\/chat\/?$/, "");
-  return (envBase || "http://127.0.0.1:8000").replace(/\/+$/, "");
+  const isLocalHost =
+    typeof window !== "undefined" &&
+    /^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname);
+  const fallbackBase = isLocalHost ? "http://127.0.0.1:8000" : "/api";
+  return (envBase || fallbackBase).replace(/\/+$/, "");
 }
 
 export function saveApiBaseUrl(url) {

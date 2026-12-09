@@ -405,6 +405,28 @@ def _build_fts5_match_expr(query_text: str) -> str:
     return " OR ".join(f'"{t}"' for t in clean_tokens)
 
 
+def _ensure_fts5_corpus_file(db_path: str) -> None:
+    """Download the slim 11,326-chunk FTS5 SQLite index on demand (e.g. serverless cold start)."""
+    if os.path.exists(db_path) and os.path.getsize(db_path) > 1_000_000:
+        return
+    url = os.getenv("CORPUS_FTS_URL", "").strip()
+    if not url.startswith("https://"):
+        return
+    try:
+        os.makedirs(os.path.dirname(db_path) or ".", exist_ok=True)
+        tmp_path = f"{db_path}.downloading"
+        req = urllib.request.Request(url, headers={"User-Agent": "Krowten-Academic-RAG/3.0"})
+        with urllib.request.urlopen(req, timeout=30) as resp, open(tmp_path, "wb") as out:
+            while True:
+                chunk = resp.read(65536)
+                if not chunk:
+                    break
+                out.write(chunk)
+        os.replace(tmp_path, db_path)
+    except Exception as exc:
+        logger.warning("On-demand FTS5 corpus download failed: %s", exc)
+
+
 def _retrieve_from_chroma_fts(
     query_text: str,
     top_k: int,
@@ -415,6 +437,8 @@ def _retrieve_from_chroma_fts(
     ChromaDB's built-in SQLite FTS5 BM25 index (`embedding_fulltext_search`).
     """
     db_path = sqlite_path or os.path.join(settings.chroma_path, "chroma.sqlite3")
+    if sqlite_path is None:
+        _ensure_fts5_corpus_file(db_path)
     if not os.path.exists(db_path):
         raise FileNotFoundError(f"Chroma SQLite database not found at {db_path}")
 
