@@ -1,0 +1,28 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+RUN addgroup --system --gid 1001 appgroup \
+    && adduser --system --uid 1001 --gid 1001 --no-create-home appuser
+
+COPY requirements.render.txt .
+RUN pip install --no-cache-dir -r requirements.render.txt
+
+COPY server.py reranker.py ./
+COPY backend/ ./backend/
+COPY rag-chat/src/data/corpusChunks.json ./rag-chat/src/data/corpusChunks.json
+
+RUN mkdir -p /tmp/krowten_storage /tmp/krowten_chroma \
+    && chown -R appuser:appgroup /app /tmp/krowten_storage /tmp/krowten_chroma
+
+ENV DATABASE_URL=sqlite:////tmp/krowten_storage/krowten_app.db
+ENV CHROMA_PATH=/tmp/krowten_chroma
+ENV PORT=8000
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+
+USER appuser
+
+EXPOSE 8000
+
+CMD ["sh", "-c", "uvicorn server:app --host 0.0.0.0 --port ${PORT:-8000}"]
