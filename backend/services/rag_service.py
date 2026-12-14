@@ -45,11 +45,14 @@ ROUTER_SYSTEM_PROMPT = (
     "Computer Networking, Wireless Networks, Information Security / Cybersecurity, Operating Systems, "
     "and Computer Architecture.\n"
     "Given the recent conversation history and the student's latest message, return ONLY a compact JSON object "
-    "with exactly these 3 keys:\n"
+    "with these 4 keys:\n"
     '  "intent": "rag_query" | "meta_conversation" | "out_of_domain"\n'
     '  "standalone_english_query": string (5-16 word self-contained English search query resolving all pronouns '
-    'like "it", "that", "-nya" from conversation history, optimized for searching English CS/networking textbooks; '
-    'empty string "" for out_of_domain)\n'
+    'like "it", "that", "-nya" from conversation history; empty string "" for out_of_domain)\n'
+    '  "search_queries": array of 1 to 5 concise English search queries (5-12 words each). If the student asks '
+    "a single topic, return 1 query. If the student asks multiple distinct questions or a multi-question quiz "
+    "(e.g. 5 MCQs on TCP, CSMA/CA, OSPF/BGP, Subnetting, DNS), decompose into 1 focused English search query "
+    "per question/topic (max 5). For out_of_domain, return [].\n"
     '  "response_language": "id" | "en" ("id" if the user wrote in Indonesian or asked for Indonesian, else "en")\n\n'
     "Rules:\n"
     "- Use \"rag_query\" for any technical question or follow-up about concepts, pros/cons, limitations, comparisons, "
@@ -159,9 +162,17 @@ def _heuristic_route_query(query_text: str, history: List[Dict[str, str]]) -> Di
                     standalone = f"{prev_text} {standalone}{extra_en}".strip()
                     break
 
+    # Deterministic fallback multi-question split for numbered quizzes (e.g. "1. ... 2. ... 3. ...")
+    numbered_items = re.findall(r"(?:^|\n)\s*(?:soal\s*)?\d+[\.\)]\s+([^\n]+)", query_text or "", re.IGNORECASE)
+    if len(numbered_items) >= 2 and not is_meta:
+        heuristic_queries = [item.strip()[:160] for item in numbered_items[:5] if len(item.strip()) >= 8]
+    else:
+        heuristic_queries = [standalone] if standalone else []
+
     return {
         "intent": "meta_conversation" if is_meta else "rag_query",
         "standalone_english_query": standalone,
+        "search_queries": heuristic_queries,
         "response_language": lang,
         "router_mode": "heuristic_fallback",
     }
@@ -172,7 +183,7 @@ def _build_retrieval_query(query_text: str, history: List[Dict[str, str]]) -> st
     return _heuristic_route_query(query_text, history)["standalone_english_query"]
 
 
-def _parse_router_json(raw_text: str) -> Optional[Dict[str, str]]:
+def _parse_router_json(raw_text: str) -> Optional[Dict[str, Any]]:
     """Parse strict JSON from Stage-0 router output, stripping optional markdown fences."""
     cleaned = (raw_text or "").strip()
     if cleaned.startswith("```"):
@@ -198,9 +209,28 @@ def _parse_router_json(raw_text: str) -> Optional[Dict[str, str]]:
     if lang not in ("id", "en"):
         lang = "en"
     standalone = str(parsed.get("standalone_english_query", "")).strip()
+
+    raw_queries = parsed.get("search_queries")
+    search_queries: List[str] = []
+    if isinstance(raw_queries, list):
+        seen_q = set()
+        for item in raw_queries:
+            q_str = str(item or "").strip()
+            if q_str and q_str.lower() not in seen_q:
+                seen_q.add(q_str.lower())
+                search_queries.append(q_str)
+            if len(search_queries) >= 5:
+                break
+
+    if not search_queries and standalone:
+        search_queries = [standalone]
+    if not standalone and search_queries:
+        standalone = search_queries[0]
+
     return {
         "intent": intent,
         "standalone_english_query": standalone,
+        "search_queries": search_queries,
         "response_language": lang,
         "router_mode": "llm_router",
     }
@@ -210,10 +240,10 @@ async def _route_and_condense_query(
     query_text: str,
     history: List[Dict[str, str]],
     llm_client_override: Any = None,
-) -> Dict[str, str]:
+) -> Dict[str, Any]:
     """
-    Stage-0 LLM Query Router & Condenser.
-    Classifies intent, resolves conversational pronouns into a standalone English search query,
+    Stage-0 LLM Query Router & Condenser (with Multi-Query Decomposition).
+    Classifies intent, resolves conversational pronouns into 1-5 standalone English search queries,
     and detects target response language. Falls back cleanly to deterministic heuristics on error.
     """
     fallback = _heuristic_route_query(query_text, history)
@@ -243,7 +273,7 @@ async def _route_and_condense_query(
             model=model_name,
             messages=router_messages,
             temperature=0.0,
-            max_tokens=160,
+            max_tokens=512,
             stream=False,
         )
         raw_content = (completion.choices[0].message.content or "").strip()
@@ -255,9 +285,11 @@ async def _route_and_condense_query(
         if parsed["intent"] == "meta_conversation" and not recent_history:
             parsed["intent"] = "rag_query"
 
-        # Ensure standalone query is populated for non-OOD intents
+        # Ensure standalone query and search_queries are populated for non-OOD intents
         if parsed["intent"] != "out_of_domain" and not parsed["standalone_english_query"]:
             parsed["standalone_english_query"] = fallback["standalone_english_query"]
+        if parsed["intent"] != "out_of_domain" and not parsed["search_queries"]:
+            parsed["search_queries"] = [parsed["standalone_english_query"]]
 
         return parsed
     except Exception as exc:
@@ -626,6 +658,27 @@ def _synthesize_deterministic_answer(
     return "\n".join(lines)
 
 
+async def _retrieve_candidates_for_query(
+    sub_query: str,
+    top_k: int,
+    vector_db_override: Any = None,
+) -> Tuple[List[Tuple[Any, float]], str, Optional[str]]:
+    """Run 3-tier Stage-1 retrieval for a single query (Dense Chroma -> SQLite FTS5 -> 135 JSON)."""
+    try:
+        db = vector_db_override if vector_db_override is not None else get_vector_db()
+        raw = await asyncio.to_thread(db.similarity_search_with_score, sub_query, k=top_k)
+        return raw, "full_rag", None
+    except Exception as dense_exc:
+        logger.info("Dense ChromaDB unavailable (%s); trying full-corpus SQLite FTS5 (11,326 chunks).", dense_exc)
+        try:
+            raw = await asyncio.to_thread(_retrieve_from_chroma_fts, sub_query, top_k)
+            return raw, "full_corpus_fts", None
+        except Exception as fts_exc:
+            logger.warning("Full-corpus FTS5 unavailable (%s); falling back to 135-passage JSON subset.", fts_exc)
+            raw = _retrieve_from_fallback_corpus(sub_query, top_k=top_k)
+            return raw, "fallback_corpus", "ChromaDB index unavailable; used 135-passage subset."
+
+
 async def _prepare_rag_context(
     query_text: str,
     history: List[Dict[str, str]],
@@ -635,8 +688,8 @@ async def _prepare_rag_context(
     llm_client_override: Any = None,
 ) -> Dict[str, Any]:
     """
-    Shared Stage-0 (Router/Condenser) + Stage-1 (3-Tier Retrieval) + Stage-2 (Rerank + Gate)
-    preparation used by both `execute_rag_pipeline` and `stream_rag_pipeline`.
+    Shared Stage-0 (Router/Condenser + Multi-Query Decomposition) + Stage-1 (3-Tier Retrieval)
+    + Stage-2 (Rerank + Gate) preparation used by both `execute_rag_pipeline` and `stream_rag_pipeline`.
     """
     t_start = time.perf_counter()
 
@@ -648,6 +701,7 @@ async def _prepare_rag_context(
     intent = route["intent"]
     response_language = route["response_language"]
     retrieval_query = route["standalone_english_query"] or query_text
+    search_queries: List[str] = route.get("search_queries") or ([retrieval_query] if retrieval_query else [])
     router_mode = route["router_mode"]
     language_label = "Indonesian (Bahasa Indonesia)" if response_language == "id" else "English"
 
@@ -682,39 +736,68 @@ async def _prepare_rag_context(
             },
         }
 
-    # Stage 1: 3-Tier Retrieval (Dense Chroma -> Full-Corpus SQLite FTS5 -> 135-Passage JSON)
+    # Stage 1 + Stage 2: Single-query OR Multi-Query Decomposition with balanced merging
     t_ret0 = time.perf_counter()
     retrieval_mode = "full_rag"
     retrieval_warning: Optional[str] = None
-    raw_candidates: List[Tuple[Any, float]] = []
+    reranked_chunks: List[RerankedChunk] = []
+    rerank_telemetry: Dict[str, Any] = {}
 
-    try:
-        db = vector_db_override if vector_db_override is not None else get_vector_db()
-        raw_candidates = await asyncio.to_thread(
-            db.similarity_search_with_score,
-            retrieval_query,
-            k=top_k,
+    if len(search_queries) <= 1:
+        single_q = search_queries[0] if search_queries else retrieval_query
+        raw_candidates, retrieval_mode, retrieval_warning = await _retrieve_candidates_for_query(
+            single_q, top_k=top_k, vector_db_override=vector_db_override
         )
-    except Exception as dense_exc:
-        logger.info("Dense ChromaDB unavailable (%s); trying full-corpus SQLite FTS5 (11,326 chunks).", dense_exc)
-        try:
-            raw_candidates = await asyncio.to_thread(_retrieve_from_chroma_fts, retrieval_query, top_k)
-            retrieval_mode = "full_corpus_fts"
-        except Exception as fts_exc:
-            logger.warning("Full-corpus FTS5 unavailable (%s); falling back to 135-passage JSON subset.", fts_exc)
-            retrieval_mode = "fallback_corpus"
-            retrieval_warning = "ChromaDB index unavailable; used 135-passage subset."
-            raw_candidates = _retrieve_from_fallback_corpus(retrieval_query, top_k=top_k)
+        retrieval_ms = round((time.perf_counter() - t_ret0) * 1000.0, 2)
+        reranked_raw, rerank_telemetry = rerank_candidates(
+            query=single_q,
+            raw_candidates=raw_candidates,
+            top_n=top_n,
+        )
+        reranked_chunks = _filter_relevant_chunks(single_q, reranked_raw)
+    else:
+        # Multi-topic prompt (e.g. multi-question quiz): retrieve & rerank top passages per sub-query
+        per_q_k = max(8, min(top_k, 12))
+        per_q_n = 2
+        merged_by_id: Dict[str, RerankedChunk] = {}
+        ordered_ids: List[str] = []
+        total_candidates = 0
 
-    retrieval_ms = round((time.perf_counter() - t_ret0) * 1000.0, 2)
+        for sub_q in search_queries:
+            raw_sub, sub_mode, sub_warn = await _retrieve_candidates_for_query(
+                sub_q, top_k=per_q_k, vector_db_override=vector_db_override
+            )
+            retrieval_mode = sub_mode
+            if sub_warn:
+                retrieval_warning = sub_warn
+            total_candidates += len(raw_sub)
+            sub_reranked, sub_tel = rerank_candidates(
+                query=sub_q,
+                raw_candidates=raw_sub,
+                top_n=per_q_n,
+            )
+            if not rerank_telemetry:
+                rerank_telemetry = dict(sub_tel)
+            for chunk in _filter_relevant_chunks(sub_q, sub_reranked):
+                existing = merged_by_id.get(chunk.chunk_id)
+                if existing is None:
+                    merged_by_id[chunk.chunk_id] = chunk
+                    ordered_ids.append(chunk.chunk_id)
+                elif chunk.rerank_score > existing.rerank_score:
+                    merged_by_id[chunk.chunk_id] = chunk
 
-    # Stage 2: Cross / Hybrid reranking + Relevance Threshold Gate
-    reranked_raw, rerank_telemetry = rerank_candidates(
-        query=retrieval_query,
-        raw_candidates=raw_candidates,
-        top_n=top_n,
-    )
-    reranked_chunks = _filter_relevant_chunks(retrieval_query, reranked_raw)
+        retrieval_ms = round((time.perf_counter() - t_ret0) * 1000.0, 2)
+        max_merged = max(top_n, len(search_queries) * per_q_n)
+        reranked_chunks = []
+        for idx, cid in enumerate(ordered_ids[:max_merged], start=1):
+            c = merged_by_id[cid]
+            c.final_rank = idx
+            reranked_chunks.append(c)
+
+        rerank_telemetry["top_k"] = total_candidates
+        rerank_telemetry["top_n"] = len(reranked_chunks)
+        rerank_telemetry["multi_query_count"] = len(search_queries)
+        rerank_telemetry["search_queries"] = search_queries
 
     # Reject out-of-domain RAG queries honestly, but allow meta-conversation with history
     if not reranked_chunks and not (intent == "meta_conversation" and history):
@@ -784,9 +867,11 @@ async def _prepare_rag_context(
         "router_mode": router_mode,
         "router_intent": intent,
         "router_query": retrieval_query,
+        "search_queries": search_queries,
         "router_ms": route_ms,
         "response_language": response_language,
         "messages_payload": messages_payload,
+        "max_tokens": max(settings.llm_max_tokens, 1600) if len(search_queries) > 1 else settings.llm_max_tokens,
     }
 
 
@@ -844,7 +929,7 @@ async def execute_rag_pipeline(
             model=model_name,
             messages=messages_payload,
             temperature=0.2,
-            max_tokens=settings.llm_max_tokens,
+            max_tokens=prep.get("max_tokens", settings.llm_max_tokens),
             stream=False,
         )
         response_text = (completion.choices[0].message.content or "").strip()
@@ -987,7 +1072,7 @@ async def stream_rag_pipeline(
                 model=model_name,
                 messages=messages_payload,
                 temperature=0.2,
-                max_tokens=settings.llm_max_tokens,
+                max_tokens=prep.get("max_tokens", settings.llm_max_tokens),
                 stream=True,
                 stream_options={"include_usage": True},
             )

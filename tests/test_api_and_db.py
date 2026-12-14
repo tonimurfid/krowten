@@ -638,6 +638,98 @@ def test_security_headers_jwt_alg_guard_and_auth_rate_limit(test_client, monkeyp
     assert blocked.status_code == 429
 
 
+def test_stage0_multi_query_decomposition_merges_balanced_passages(test_client, monkeypatch):
+    import json
+    from types import SimpleNamespace
+
+    client, _, _ = test_client
+    headers = {"X-Session-Id": "multi-query-session-01"}
+    seen_queries = []
+
+    class MultiTopicVectorDB:
+        def similarity_search_with_score(self, query_text, k=12):
+            seen_queries.append(query_text)
+            q_low = query_text.lower()
+            if "tcp" in q_low:
+                return [
+                    (
+                        SimpleNamespace(
+                            page_content="TCP establishes a connection using SYN, SYN-ACK, and ACK three-way handshake.",
+                            metadata={"id": "kurose:277:0", "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf", "page": 277},
+                        ),
+                        0.91,
+                    )
+                ]
+            if "ospf" in q_low or "bgp" in q_low:
+                return [
+                    (
+                        SimpleNamespace(
+                            page_content="OSPF is an intra-AS link-state routing protocol, while BGP is an inter-AS path-vector protocol.",
+                            metadata={"id": "kurose:468:0", "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf", "page": 468},
+                        ),
+                        0.89,
+                    )
+                ]
+            return [
+                (
+                    SimpleNamespace(
+                        page_content="DNS iterative query queries root, TLD, and authoritative servers step by step.",
+                        metadata={"id": "kurose:157:0", "source": "data/James Kurose, Keith Ross - Computer Networking-Pearson (2021).pdf", "page": 157},
+                    ),
+                    0.88,
+                )
+            ]
+
+    class MultiQueryRouterLLM:
+        class chat:
+            class completions:
+                @staticmethod
+                def create(**kwargs):
+                    msgs = kwargs.get("messages", [])
+                    is_router = bool(msgs and "query router" in msgs[0].get("content", "").lower())
+                    if is_router:
+                        payload = {
+                            "intent": "rag_query",
+                            "standalone_english_query": "TCP handshake, OSPF vs BGP, and DNS iterative query",
+                            "search_queries": [
+                                "TCP three-way handshake SYN SYN-ACK ACK",
+                                "OSPF intra-AS link-state vs BGP inter-AS path-vector",
+                                "DNS iterative query root TLD authoritative",
+                            ],
+                            "response_language": "id",
+                        }
+                        return SimpleNamespace(
+                            choices=[SimpleNamespace(message=SimpleNamespace(content=json.dumps(payload)))]
+                        )
+                    return SimpleNamespace(
+                        choices=[
+                            SimpleNamespace(
+                                message=SimpleNamespace(
+                                    content="Soal 1: B [1]. Soal 2: A [2]. Soal 3: B [3]."
+                                )
+                            )
+                        ]
+                    )
+
+    monkeypatch.setattr(rag_service, "get_vector_db", lambda: MultiTopicVectorDB())
+    monkeypatch.setattr(rag_service, "get_llm_client", lambda: MultiQueryRouterLLM())
+
+    conv_id = client.post("/conversations", json={"title": "Multi-query test"}, headers=headers).json()["id"]
+    resp = client.post(
+        f"/conversations/{conv_id}/messages",
+        json={"content": "1. TCP handshake? 2. OSPF vs BGP? 3. DNS iterative query?"},
+        headers=headers,
+    )
+    assert resp.status_code == 201
+    msg = resp.json()["assistant_message"]
+    assert len(seen_queries) == 3
+    assert len(msg["citations"]) == 3
+    assert msg["telemetry"]["multi_query_count"] == 3
+    pages = {c["page"] for c in msg["citations"]}
+    assert pages == {277, 468, 157}
+
+
+
 
 
 
