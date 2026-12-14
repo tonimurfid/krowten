@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: krowten-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile.render
+    plan: free
+    branch: feat/krowten-v3
+    healthCheckPath: /health
+    envVars:
+      - key: LLM_MODEL
+        value: deepseek-flash
+      - key: LLM_BASE_URL
+        value: https://api.deepseek.com
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORPUS_FTS_URL
+        value: https://github.com/tonimurfid/krowten/releases/download/v3.0.0-corpus/krowten-fts5-11326.sqlite3
+      - key: API_KEY
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false

@@ -16,7 +16,10 @@ venv/
 server.log
 ngrok.log
 
-# Large Binary Textbooks & Local Chroma Vector Store
+# Local SQLite Application DB, Large Binary Textbooks & Chroma Vector Store
+*.db
+*.db-journal
+*.sqlite3
 chroma/
 data/*.pdf
 
@@ -25,6 +28,11 @@ node_modules/
 rag-chat/node_modules/
 rag-chat/build/
 .npm
+
+# Local tooling & test coverage
+anti-slop/
+coverage/
+rag-chat/coverage/
 
 # OS / Editor
 .DS_Store

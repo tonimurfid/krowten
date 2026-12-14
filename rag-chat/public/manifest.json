@@ -1,6 +1,6 @@
 {
   "short_name": "Krowten",
-  "name": "Krowten — Network & Cybersecurity RAG Console",
+  "name": "Krowten: Academic RAG Workspace",
   "icons": [
     {
       "src": "assets/icon.png",
@@ -10,6 +10,6 @@
   ],
   "start_url": ".",
   "display": "standalone",
-  "theme_color": "#0B0C0E",
-  "background_color": "#0B0C0E"
+  "theme_color": "#FFFFFF",
+  "background_color": "#FFFFFF"
 }
